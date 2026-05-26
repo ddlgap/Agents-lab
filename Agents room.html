@@ -1,0 +1,5861 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>חדר דיונים של סוכני AI</title>
+
+<!-- Google Fonts: Rubik + JetBrains Mono -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<!-- Lucide Icons — pinned version on jsDelivr for reliability -->
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+
+<style>
+/* ================================================================
+   STITCH PREMIUM MINIMALIST — בהשראת Google Stitch
+   Aura Logic × Premium Minimalist System
+================================================================ */
+
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* ================================================================
+   TOKENS — צבעים, רדיוסים, צללים
+================================================================ */
+:root {
+  /* רקעים — high-key whites עם גוון חם */
+  --background: #fcf8fb;
+  --surface: #ffffff;
+  --surface-low: #f6f3f5;
+  --surface-mid: #f0edef;
+  --surface-high: #eae7ea;
+
+  /* טקסט — charcoal עמוק במקום שחור */
+  --on-surface: #1b1b1d;
+  --on-surface-variant: #414755;
+  --outline: #717786;
+  --outline-variant: #c1c6d7;
+  --muted: #717786;
+
+  /* צבעי פעולה */
+  --primary: #0058bc;
+  --primary-hover: #0066d6;
+  --primary-soft: rgba(0, 88, 188, 0.05);
+  --primary-tint: rgba(0, 88, 188, 0.1);
+  --on-primary: #ffffff;
+
+  --secondary: #5d5e60;
+  --secondary-soft: rgba(93, 94, 96, 0.06);
+
+  /* גרדיאנט AI signature — cyan → purple */
+  --grad-ai: linear-gradient(135deg, #22d3ee 0%, #a855f7 100%);
+  --grad-ai-soft: linear-gradient(135deg, rgba(34, 211, 238, 0.10), rgba(168, 85, 247, 0.10));
+
+  /* סטטוסים */
+  --success: #006c49;
+  --success-soft: rgba(0, 108, 73, 0.08);
+  --warning: #d97706;
+  --error: #ba1a1a;
+  --error-soft: rgba(186, 26, 26, 0.08);
+
+  /* צללים — diffused וחמים */
+  --shadow-card:
+    0 10px 40px -10px rgba(0, 0, 0, 0.04),
+    0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+  --shadow-card-hover:
+    0 20px 50px -10px rgba(0, 0, 0, 0.06),
+    0 0 0 1px rgba(255, 255, 255, 0.8) inset;
+  --shadow-elevated:
+    0 30px 80px -20px rgba(0, 0, 0, 0.08),
+    0 0 0 1px rgba(255, 255, 255, 0.7) inset;
+
+  --shadow-neumorphic:
+    6px 6px 12px #e4e2e4,
+    -6px -6px 12px #ffffff;
+  --shadow-neumorphic-hover:
+    4px 4px 8px #e4e2e4,
+    -4px -4px 8px #ffffff;
+  --shadow-neumorphic-press:
+    inset 4px 4px 8px #e4e2e4,
+    inset -4px -4px 8px #ffffff;
+
+  --shadow-btn-primary: 0 4px 15px rgba(0, 88, 188, 0.18);
+  --shadow-btn-primary-hover: 0 12px 25px rgba(0, 88, 188, 0.25);
+  --shadow-btn-neo:
+    0 4px 6px rgba(0,0,0,0.05),
+    0 10px 20px rgba(0,0,0,0.02),
+    inset 0 1px 0 rgba(255,255,255,1);
+  --shadow-btn-neo-hover:
+    0 6px 12px rgba(0,0,0,0.06),
+    0 15px 30px rgba(0,0,0,0.04),
+    inset 0 1px 0 rgba(255,255,255,1);
+
+  /* רדיוסים — premium pill-shape philosophy */
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-xl: 32px;
+  --r-2xl: 40px;       /* 2.5rem — חתימה של premium-card */
+  --r-pill: 9999px;
+
+  /* טיימינג — cubic-bezier של premium OS */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ================================================================
+   RESET + BASE
+================================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: 'Rubik', 'Assistant', 'Heebo', Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--on-surface);
+  background-color: var(--background);
+  background-image:
+    radial-gradient(at 0% 0%, rgba(216, 226, 255, 0.35) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.08) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(226, 226, 228, 0.25) 0px, transparent 50%);
+  background-attachment: fixed;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "kern", "liga", "calt", "ss01";
+  letter-spacing: 0;
+}
+
+button, input, textarea, select {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+:focus-visible {
+  outline: 2px solid rgba(0, 88, 188, 0.5);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+/* ================================================================
+   HEADER — minimal sticky glass
+================================================================ */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  padding: 0 32px;
+  background: rgba(252, 248, 251, 0.7);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  border-bottom: 1px solid rgba(193, 198, 215, 0.25);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-icon {
+  width: 44px; height: 44px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--primary) 0%, #2170e4 100%);
+  display: grid; place-items: center;
+  color: white;
+  box-shadow:
+    0 6px 20px rgba(0, 88, 188, 0.25),
+    inset 0 1px 0 rgba(255,255,255,0.15);
+  position: relative;
+}
+.brand-icon::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 18px;
+  background: var(--grad-ai);
+  opacity: 0.18;
+  filter: blur(10px);
+  z-index: -1;
+}
+
+.brand-text h1 {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--on-surface);
+}
+.brand-text p {
+  font-size: 12px;
+  color: var(--on-surface-variant);
+  margin-top: 2px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.header-spacer { flex: 1; }
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* תווית מצב — chip עדין */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(193, 198, 215, 0.4);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--on-surface-variant);
+  letter-spacing: -0.003em;
+  font-feature-settings: "tnum";
+  transition: all 0.3s var(--ease);
+}
+.status-badge:hover {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(0, 88, 188, 0.25);
+}
+.status-badge .dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+  position: relative;
+}
+.status-badge.demo .dot {
+  background: radial-gradient(circle at 30% 30%, #fbbf24, var(--warning));
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.55);
+}
+.status-badge.openai .dot {
+  background: radial-gradient(circle at 30% 30%, #34d399, #059669);
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.55);
+}
+.status-badge.gemini .dot {
+  background: radial-gradient(circle at 30% 30%, #a78bfa, #8b5cf6);
+  box-shadow: 0 0 8px rgba(139, 92, 246, 0.55);
+}
+
+/* כפתורי פעולה ב־header — neumorphic מינימליים */
+.icon-btn {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--background);
+  border: none;
+  display: grid; place-items: center;
+  color: var(--outline);
+  transition: all 0.3s var(--ease);
+  box-shadow: var(--shadow-neumorphic);
+}
+.icon-btn:hover {
+  color: var(--primary);
+  transform: scale(0.96);
+  box-shadow: var(--shadow-neumorphic-hover);
+}
+.icon-btn:active {
+  box-shadow: var(--shadow-neumorphic-press);
+}
+.icon-btn svg { width: 18px; height: 18px; }
+
+/* ================================================================
+   LAYOUT
+================================================================ */
+.app-main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 32px 80px;
+  position: relative;
+}
+
+.section { display: none; animation: sectionIn 0.8s var(--ease-soft); }
+.section.active { display: block; }
+
+@keyframes sectionIn {
+  from { opacity: 0; transform: translateY(20px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ================================================================
+   PREMIUM CARD — חתימת העיצוב
+================================================================ */
+.premium-card {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: var(--r-2xl);
+  box-shadow: var(--shadow-card);
+  position: relative;
+  transition: all 0.4s var(--ease-soft);
+}
+
+/* ================================================================
+   PROGRESS INDICATOR — מינימלי, חצי שקוף
+================================================================ */
+.progress {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 auto 48px;
+  flex-wrap: wrap;
+}
+
+.progress-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(193, 198, 215, 0.3);
+  font-size: 13px;
+  color: var(--on-surface-variant);
+  letter-spacing: -0.005em;
+  transition: all 0.4s var(--ease-soft);
+}
+.progress-step .num {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--surface-high);
+  display: grid; place-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  font-feature-settings: "tnum";
+  color: var(--on-surface-variant);
+  transition: all 0.4s var(--ease-soft);
+}
+.progress-step.active {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(0, 88, 188, 0.25);
+  color: var(--primary);
+  box-shadow: 0 4px 12px rgba(0, 88, 188, 0.08);
+}
+.progress-step.active .num {
+  background: var(--primary);
+  color: white;
+  box-shadow: 0 0 0 4px rgba(0, 88, 188, 0.12);
+}
+.progress-step.done {
+  background: rgba(0, 108, 73, 0.06);
+  border-color: rgba(0, 108, 73, 0.2);
+  color: var(--success);
+}
+.progress-step.done .num {
+  background: var(--success);
+  color: white;
+}
+.progress-divider {
+  width: 18px; height: 1px;
+  background: var(--outline-variant);
+  opacity: 0.5;
+}
+.progress-divider.done { background: var(--success); opacity: 0.8; }
+
+@media (max-width: 720px) {
+  .progress-step .label { display: none; }
+  .progress-step { padding: 6px 10px; }
+}
+
+/* ================================================================
+   STEP 1 — משימה ראשונית
+================================================================ */
+.hero {
+  text-align: center;
+  max-width: 760px;
+  margin: 0 auto 40px;
+}
+.hero .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: var(--r-pill);
+  background: var(--primary-tint);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+.hero .eyebrow svg { width: 14px; height: 14px; }
+.hero h2 {
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  margin-bottom: 16px;
+  color: var(--on-surface);
+}
+.hero p {
+  font-size: 18px;
+  color: var(--on-surface-variant);
+  max-width: 580px;
+  margin: 0 auto;
+  line-height: 1.6;
+  letter-spacing: -0.005em;
+}
+
+/* כרטיס המשימה הגדול */
+.task-card {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 48px;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: var(--r-2xl);
+  box-shadow: var(--shadow-card);
+  position: relative;
+}
+
+/* AI Input Wrapper — pad של גרדיאנט עדין סביב ה־textarea */
+.ai-input-wrapper {
+  position: relative;
+  padding: 12px;
+  background: var(--grad-ai-soft);
+  border-radius: 36px;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.02);
+  margin-bottom: 24px;
+}
+
+.ai-input {
+  width: 100%;
+  min-height: 160px;
+  padding: 24px 28px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 28px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--on-surface);
+  resize: vertical;
+  transition: all 0.4s var(--ease-soft);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+  font-family: inherit;
+}
+.ai-input::placeholder {
+  color: rgba(113, 119, 134, 0.5);
+}
+.ai-input:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: rgba(34, 211, 238, 0.35);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+}
+
+.task-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--on-surface-variant);
+  font-size: 13px;
+  letter-spacing: 0.01em;
+}
+.hint svg { width: 16px; height: 16px; }
+
+/* ================================================================
+   BUTTONS
+================================================================ */
+
+/* כפתור Premium — primary action */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 28px;
+  border-radius: var(--r-pill);
+  font-weight: 500;
+  font-size: 15px;
+  letter-spacing: -0.005em;
+  transition: all 0.4s var(--ease-soft);
+  user-select: none;
+  white-space: nowrap;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn svg { width: 18px; height: 18px; }
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: var(--shadow-btn-primary);
+  padding: 16px 36px;
+  font-weight: 600;
+}
+.btn-primary:hover {
+  background: var(--primary-hover);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-btn-primary-hover);
+}
+.btn-primary:active {
+  transform: translateY(-1px);
+}
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+/* Neomorphic Button — white pill with gradient text inside */
+.btn-neo {
+  background: #ffffff;
+  color: var(--on-surface);
+  border-radius: var(--r-pill);
+  padding: 14px 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: var(--shadow-btn-neo);
+  border: 1px solid rgba(0, 0, 0, 0.03);
+  transition: all 0.4s var(--ease-soft);
+}
+.btn-neo:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-btn-neo-hover);
+}
+.btn-neo:active {
+  transform: translateY(0);
+  box-shadow: inset 0 1px 4px rgba(0,0,0,0.06);
+}
+.btn-neo:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+/* טקסט גרדיאנט בתוך כפתור neomorphic */
+.gradient-text {
+  background: var(--grad-ai);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 600;
+  font-size: 16px;
+}
+/* אייקון גרדיאנט */
+.gradient-icon {
+  background: var(--grad-ai);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.gradient-icon svg {
+  stroke: url(#iconGrad);
+}
+
+/* כפתור ghost — מינימלי לפעולות משניות */
+.btn-ghost {
+  background: transparent;
+  color: var(--on-surface-variant);
+  padding: 12px 24px;
+}
+.btn-ghost:hover {
+  color: var(--primary);
+  background: rgba(0, 88, 188, 0.05);
+}
+
+/* כפתור outline */
+.btn-outline {
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--on-surface);
+  border: 1px solid var(--outline-variant);
+  padding: 12px 24px;
+}
+.btn-outline:hover {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* מצב Loading */
+.btn-loader { display: none; }
+.btn.loading .btn-text { display: none; }
+.btn.loading .btn-loader { display: inline-flex; align-items: center; gap: 8px; }
+.btn.loading .btn-icon { display: none; }
+.btn:disabled { pointer-events: none; }
+
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ================================================================
+   STEP 2 — הצעת סוכנים
+================================================================ */
+.step-title {
+  text-align: center;
+  margin-bottom: 32px;
+}
+.step-title h2 {
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin-bottom: 12px;
+  color: var(--on-surface);
+}
+.step-title p {
+  color: var(--on-surface-variant);
+  font-size: 16px;
+  max-width: 620px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+.step-title .original-task {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 10px 18px;
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(193, 198, 215, 0.3);
+  border-radius: var(--r-pill);
+  font-size: 13px;
+  color: var(--on-surface-variant);
+  max-width: 100%;
+}
+.step-title .original-task span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 600px;
+}
+
+.agents-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 24px;
+  margin: 40px auto;
+  max-width: 1100px;
+}
+
+.agent-card {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(12px);
+  border-radius: var(--r-xl);
+  padding: 28px 24px;
+  box-shadow: var(--shadow-card);
+  position: relative;
+  transition: all 0.5s var(--ease-soft);
+  opacity: 0;
+  transform: translateY(24px);
+  animation: cardIn 0.7s var(--ease-soft) forwards;
+  cursor: pointer;
+}
+.agent-card:hover {
+  transform: translateY(-8px);
+  background: #ffffff;
+  box-shadow:
+    0 24px 50px -12px rgba(0, 88, 188, 0.12),
+    0 0 0 1px rgba(0, 88, 188, 0.06) inset;
+}
+.agent-card.editing {
+  border-color: var(--primary);
+  box-shadow:
+    0 0 0 2px rgba(0, 88, 188, 0.2),
+    var(--shadow-card);
+}
+
+@keyframes cardIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.agent-card-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.agent-avatar {
+  width: 56px; height: 56px;
+  border-radius: 18px;
+  display: grid; place-items: center;
+  flex-shrink: 0;
+  color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.02);
+}
+.agent-avatar svg { width: 26px; height: 26px; }
+
+/* חלוקת צבעים — Stitch משתמש בעיקר ב־primary/secondary, אני שומר על מגוון עדין */
+.agent-avatar.c1 { color: var(--primary);   background: rgba(0, 88, 188, 0.08); }
+.agent-avatar.c2 { color: #006c49;          background: rgba(0, 108, 73, 0.08); }
+.agent-avatar.c3 { color: #6b38d4;          background: rgba(107, 56, 212, 0.08); }
+.agent-avatar.c4 { color: #d97706;          background: rgba(217, 119, 6, 0.08); }
+.agent-avatar.c5 { color: #be185d;          background: rgba(190, 24, 93, 0.08); }
+.agent-avatar.critic {
+  color: white;
+  background: linear-gradient(135deg, #a855f7 0%, #6b21a8 100%);
+  box-shadow: 0 4px 12px rgba(168, 85, 247, 0.3);
+}
+
+.agent-card .name {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--on-surface);
+  letter-spacing: -0.015em;
+  margin-bottom: 4px;
+}
+.agent-card .name .edit-input {
+  width: 100%;
+  border: 1px solid var(--primary);
+  border-radius: 10px;
+  padding: 4px 10px;
+  font-size: 17px;
+  font-weight: 600;
+  background: white;
+  font-family: inherit;
+}
+
+.agent-card .expertise {
+  font-size: 11px;
+  color: var(--primary);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.agent-card .role {
+  font-size: 14px;
+  color: var(--on-surface-variant);
+  line-height: 1.55;
+}
+
+.agent-card .edit-btn {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  width: 32px; height: 32px;
+  border-radius: 10px;
+  background: rgba(0, 88, 188, 0.04);
+  display: grid; place-items: center;
+  color: var(--primary);
+  transition: all 0.25s var(--ease);
+  opacity: 0;
+}
+.agent-card:hover .edit-btn { opacity: 1; }
+.agent-card .edit-btn:hover {
+  background: var(--primary-tint);
+}
+.agent-card .edit-btn svg { width: 14px; height: 14px; }
+
+.agent-status {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--outline-variant);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--on-surface-variant);
+}
+.agent-status .dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--outline);
+  transition: all 0.3s;
+}
+.agent-status.ready .dot { background: var(--success); }
+
+.agents-actions {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+
+/* ================================================================
+   STEP 3 — חדר דיונים (שני עמודות: stage + chat thread)
+================================================================ */
+.room-wrapper {
+  position: relative;
+  max-width: 1200px;
+  margin: 24px auto 0;
+}
+
+.discussion-room {
+  position: relative;
+  display: flex;
+  flex-direction: row;  /* ב־RTL הראשון יופיע מימין */
+  gap: 16px;
+  width: 100%;
+  min-height: 580px;
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: var(--r-2xl);
+  overflow: hidden;
+  box-shadow:
+    0 10px 40px -10px rgba(0, 0, 0, 0.04),
+    0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+  padding: 8px;
+}
+
+/* ── עמודה ימנית (1/3): stage עם האורביטה ── */
+.room-stage {
+  position: relative;
+  flex: 0 0 36%;
+  min-width: 320px;
+  border-radius: var(--r-xl);
+  background:
+    radial-gradient(ellipse at center, rgba(0, 88, 188, 0.04) 0%, transparent 70%);
+  overflow: hidden;
+}
+
+/* רשת רקע עדינה */
+.room-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at center, rgba(0, 88, 188, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  pointer-events: none;
+}
+
+/* ── עמודה שמאלית (2/3): thread של הצ'אט ── */
+.room-thread {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(8px);
+  border-radius: var(--r-xl);
+  overflow: hidden;
+}
+
+.thread-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(193, 198, 215, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.5);
+}
+.thread-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--on-surface);
+  letter-spacing: -0.01em;
+}
+.thread-title svg { width: 16px; height: 16px; color: var(--primary); }
+.thread-meta {
+  font-size: 11.5px;
+  color: var(--on-surface-variant);
+  letter-spacing: 0.02em;
+  font-weight: 500;
+}
+
+.thread-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0,88,188,0.2) transparent;
+}
+.thread-messages::-webkit-scrollbar { width: 6px; }
+.thread-messages::-webkit-scrollbar-track { background: transparent; }
+.thread-messages::-webkit-scrollbar-thumb {
+  background: rgba(0,88,188,0.15);
+  border-radius: 3px;
+}
+.thread-messages::-webkit-scrollbar-thumb:hover { background: rgba(0,88,188,0.3); }
+
+/* מצב התחלתי - אין הודעות */
+.thread-empty {
+  margin: auto;
+  text-align: center;
+  color: var(--on-surface-variant);
+  opacity: 0.7;
+}
+.thread-empty-icon {
+  width: 56px; height: 56px;
+  margin: 0 auto 16px;
+  border-radius: 20px;
+  background: var(--primary-tint);
+  color: var(--primary);
+  display: grid; place-items: center;
+}
+.thread-empty-icon svg { width: 26px; height: 26px; }
+.thread-empty p {
+  font-size: 13px;
+  letter-spacing: -0.005em;
+}
+
+/* ── הודעה בודדת בשרשור ── */
+.thread-msg {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  opacity: 0;
+  transform: translateY(12px);
+  animation: msgIn 0.5s var(--ease-soft) forwards;
+}
+@keyframes msgIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.msg-avatar {
+  flex-shrink: 0;
+  width: 40px; height: 40px;
+  border-radius: 14px;
+  display: grid; place-items: center;
+  position: relative;
+}
+.msg-avatar svg { width: 18px; height: 18px; }
+
+.msg-avatar.c1 { color: var(--primary);   background: rgba(0, 88, 188, 0.10); }
+.msg-avatar.c2 { color: #006c49;          background: rgba(0, 108, 73, 0.10); }
+.msg-avatar.c3 { color: #6b38d4;          background: rgba(107, 56, 212, 0.10); }
+.msg-avatar.c4 { color: #d97706;          background: rgba(217, 119, 6, 0.10); }
+.msg-avatar.c5 { color: #be185d;          background: rgba(190, 24, 93, 0.10); }
+.msg-avatar.critic {
+  color: white;
+  background: linear-gradient(135deg, #a855f7 0%, #6b21a8 100%);
+  box-shadow: 0 3px 8px rgba(168, 85, 247, 0.3);
+}
+.msg-avatar.central {
+  color: white;
+  background: linear-gradient(135deg, var(--primary) 0%, #2170e4 100%);
+  box-shadow: 0 3px 8px rgba(0, 88, 188, 0.3);
+}
+
+/* indicator קטן של "search" אם רלוונטי */
+.msg-avatar .msg-search-badge {
+  position: absolute;
+  bottom: -3px;
+  inset-inline-start: -3px;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #22d3ee, #0e8aa0);
+  border: 2px solid white;
+  display: grid; place-items: center;
+  color: white;
+}
+.msg-avatar .msg-search-badge svg { width: 7px; height: 7px; }
+
+.msg-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.msg-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+.msg-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--on-surface);
+  letter-spacing: -0.01em;
+}
+.msg-tag {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(193, 198, 215, 0.3);
+  color: var(--on-surface-variant);
+}
+.msg-tag.critic-tag {
+  background: linear-gradient(135deg, rgba(168,85,247,0.15), rgba(107,33,168,0.1));
+  color: #6b21a8;
+}
+.msg-tag.revised-tag {
+  background: rgba(0, 88, 188, 0.08);
+  color: var(--primary);
+}
+.msg-tag.final-tag {
+  background: linear-gradient(135deg, rgba(34,211,238,0.15), rgba(168,85,247,0.15));
+  color: var(--primary);
+}
+
+.msg-bubble {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(193, 198, 215, 0.4);
+  border-radius: 18px;
+  border-top-inline-start-radius: 4px;
+  padding: 12px 16px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--on-surface);
+  letter-spacing: -0.005em;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+/* בועת המבקר — סגלגלה */
+.thread-msg.is-critic .msg-bubble {
+  background: linear-gradient(135deg, rgba(168,85,247,0.05), rgba(255,255,255,0.95));
+  border-color: rgba(168, 85, 247, 0.3);
+}
+
+/* בועת תשובה מעודכנת (אחרי ביקורת) */
+.thread-msg.is-revised .msg-bubble {
+  background: linear-gradient(135deg, rgba(0,88,188,0.04), rgba(255,255,255,0.95));
+  border-color: rgba(0, 88, 188, 0.25);
+}
+
+/* בועה של סיכום סופי */
+.thread-msg.is-final .msg-bubble {
+  background: linear-gradient(135deg, rgba(34,211,238,0.05), rgba(168,85,247,0.04), rgba(255,255,255,0.95));
+  border-color: rgba(0, 88, 188, 0.3);
+  font-size: 14px;
+}
+
+/* typing indicator — שלוש נקודות מקפצות */
+.thread-msg.is-typing .msg-bubble {
+  padding: 14px 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.typing-dots {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+.typing-dots span {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--outline);
+  animation: typingBounce 1.4s infinite ease-in-out;
+}
+.typing-dots span:nth-child(1) { animation-delay: 0s; }
+.typing-dots span:nth-child(2) { animation-delay: 0.16s; }
+.typing-dots span:nth-child(3) { animation-delay: 0.32s; }
+@keyframes typingBounce {
+  0%, 60%, 100% {
+    transform: scale(0.8);
+    opacity: 0.5;
+  }
+  30% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+}
+.typing-label {
+  font-size: 12px;
+  color: var(--on-surface-variant);
+  margin-inline-start: 8px;
+  font-style: italic;
+}
+
+/* כותרת סיבוב בשרשור */
+.thread-round-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 4px;
+  padding: 0 4px;
+  opacity: 0;
+  animation: msgIn 0.4s var(--ease-soft) forwards;
+}
+.thread-round-header::before,
+.thread-round-header::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(193,198,215,0.5), transparent);
+}
+.thread-round-header span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+  padding: 4px 12px;
+  background: rgba(255,255,255,0.7);
+  border-radius: 999px;
+  border: 1px solid rgba(193,198,215,0.3);
+}
+.thread-round-header.critic-round span {
+  background: linear-gradient(135deg, rgba(168,85,247,0.1), rgba(107,33,168,0.05));
+  color: #6b21a8;
+  border-color: rgba(168, 85, 247, 0.3);
+}
+
+.connections-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* קווי חיבור */
+.connection-line {
+  stroke: var(--outline-variant);
+  stroke-width: 1;
+  stroke-dasharray: 3 6;
+  opacity: 0.4;
+  transition: stroke 0.6s var(--ease), opacity 0.6s var(--ease), stroke-width 0.6s var(--ease);
+  fill: none;
+  stroke-linecap: round;
+}
+.connection-line.active {
+  stroke: url(#lineGradActive);
+  stroke-width: 2.5;
+  stroke-dasharray: 10 5;
+  opacity: 1;
+  animation: dashFlow 1.8s linear infinite;
+  filter: drop-shadow(0 0 6px rgba(0, 88, 188, 0.35));
+}
+.connection-line.done {
+  stroke: url(#lineGradDone);
+  stroke-width: 1.8;
+  stroke-dasharray: none;
+  opacity: 0.7;
+}
+@keyframes dashFlow {
+  to { stroke-dashoffset: -32; }
+}
+
+/* טבעת מקווקווית סביב הסוכן המרכזי */
+.orbit-ring {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px dashed rgba(0, 88, 188, 0.15);
+  pointer-events: none;
+  z-index: 2;
+}
+.orbit-ring.r1 {
+  width: 60%;
+  aspect-ratio: 1;
+  animation: orbit-rotate 90s linear infinite;
+}
+.orbit-ring.r2 {
+  width: 78%;
+  aspect-ratio: 1;
+  border-style: dotted;
+  opacity: 0.5;
+  animation: orbit-rotate 140s linear infinite reverse;
+}
+@keyframes orbit-rotate {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* ── סוכן בחדר — קומפקטי יותר עכשיו (1/3 רוחב) ── */
+.room-agent {
+  position: absolute;
+  width: 86px;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  opacity: 0;
+  animation: agentAppear 0.8s var(--ease-soft) forwards;
+}
+
+@keyframes agentAppear {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+.room-agent-body {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(12px);
+  border-radius: 18px;
+  padding: 10px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow:
+    0 6px 18px -8px rgba(0, 0, 0, 0.06),
+    0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.45s var(--ease-soft);
+  position: relative;
+}
+.room-agent-body:hover {
+  transform: translateY(-3px);
+  background: #ffffff;
+  box-shadow:
+    0 14px 28px -8px rgba(0, 88, 188, 0.15),
+    0 0 0 1px rgba(0, 88, 188, 0.1) inset;
+}
+
+.room-agent.thinking .room-agent-body {
+  border-color: rgba(0, 88, 188, 0.3);
+  background: #ffffff;
+  box-shadow:
+    0 0 0 4px rgba(0, 88, 188, 0.08),
+    0 0 22px 4px rgba(0, 88, 188, 0.18),
+    0 10px 24px -8px rgba(0, 88, 188, 0.25);
+  animation: thinkingBreathe 2s ease-in-out infinite;
+}
+@keyframes thinkingBreathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+.room-agent.done .room-agent-body {
+  border-color: rgba(0, 108, 73, 0.25);
+  box-shadow:
+    0 0 0 2px rgba(0, 108, 73, 0.1),
+    0 6px 16px -8px rgba(0, 108, 73, 0.15);
+}
+
+.room-agent-avatar {
+  width: 36px; height: 36px;
+  border-radius: 12px;
+  margin: 0 auto 6px;
+  display: grid; place-items: center;
+}
+.room-agent-avatar svg { width: 17px; height: 17px; }
+
+.room-agent-avatar.c1 { color: var(--primary);  background: rgba(0, 88, 188, 0.08); }
+.room-agent-avatar.c2 { color: #006c49;         background: rgba(0, 108, 73, 0.08); }
+.room-agent-avatar.c3 { color: #6b38d4;         background: rgba(107, 56, 212, 0.08); }
+.room-agent-avatar.c4 { color: #d97706;         background: rgba(217, 119, 6, 0.08); }
+.room-agent-avatar.c5 { color: #be185d;         background: rgba(190, 24, 93, 0.08); }
+.room-agent-avatar.critic {
+  color: white;
+  background: linear-gradient(135deg, #a855f7 0%, #6b21a8 100%);
+  box-shadow: 0 4px 10px rgba(168, 85, 247, 0.35);
+}
+
+.room-agent-name {
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--on-surface);
+  letter-spacing: -0.01em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.room-agent-status {
+  margin-top: 5px;
+  font-size: 9px;
+  color: var(--on-surface-variant);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 12px;
+  letter-spacing: 0.02em;
+}
+.room-agent-status .mini-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--outline);
+}
+.room-agent.ready .mini-dot { background: var(--success); }
+.room-agent.thinking .mini-dot {
+  background: var(--primary);
+  animation: pulseDot 1.2s infinite;
+}
+.room-agent.done .mini-dot { background: var(--success); }
+
+@keyframes pulseDot {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0,88,188,0.5); }
+  50% { transform: scale(1.3); box-shadow: 0 0 0 6px rgba(0,88,188,0); }
+}
+
+/* סוכן מסכם מרכזי — קומפקטי יותר */
+.central-agent {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: 130px;
+  z-index: 6;
+}
+.central-agent-body {
+  background: linear-gradient(135deg, var(--primary) 0%, #2170e4 100%);
+  border-radius: 24px;
+  padding: 18px 14px;
+  text-align: center;
+  color: white;
+  box-shadow:
+    0 0 0 4px rgba(255, 255, 255, 0.6),
+    0 14px 36px -8px rgba(0, 88, 188, 0.4),
+    inset 0 1px 0 rgba(255,255,255,0.2);
+  position: relative;
+  overflow: hidden;
+  animation: gentle-breathe 7s ease-in-out infinite;
+}
+@keyframes gentle-breathe {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50%      { transform: translateY(-3px) scale(1.015); }
+}
+
+/* shine sweep — קרן אור פנימית */
+.central-agent-body::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255,255,255,0.2) 50%,
+    transparent 70%
+  );
+  transform: translateX(-100%);
+  animation: shine-sweep 7s ease-in-out infinite;
+  animation-delay: 3s;
+  pointer-events: none;
+}
+@keyframes shine-sweep {
+  0%, 70%, 100% { transform: translateX(-100%); }
+  85%          { transform: translateX(100%); }
+}
+
+/* טבעת זוהר חיצונית */
+.central-agent::before {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 34px;
+  background: var(--grad-ai);
+  opacity: 0.18;
+  filter: blur(16px);
+  z-index: -1;
+  animation: glow-pulse 6s ease-in-out infinite;
+}
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.18; }
+  50%      { opacity: 0.28; }
+}
+
+.central-agent.thinking .central-agent-body {
+  animation: gentle-breathe 1.6s ease-in-out infinite;
+}
+.central-agent.thinking::before {
+  opacity: 0.35;
+  animation: glow-pulse 2s ease-in-out infinite;
+}
+
+.central-agent-avatar {
+  width: 44px; height: 44px;
+  border-radius: 14px;
+  margin: 0 auto 8px;
+  background: rgba(255,255,255,0.18);
+  backdrop-filter: blur(8px);
+  display: grid; place-items: center;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.central-agent-avatar svg { width: 22px; height: 22px; color: white; }
+
+.central-agent-name {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+.central-agent-role {
+  font-size: 9px;
+  opacity: 0.85;
+  margin-top: 3px;
+  letter-spacing: 0.03em;
+}
+.central-agent-status {
+  margin-top: 8px;
+  font-size: 9.5px;
+  opacity: 0.9;
+  min-height: 12px;
+  letter-spacing: 0.01em;
+}
+
+/* תווית "צוות פעיל" בפינה */
+.room-tagline {
+  position: absolute;
+  top: 16px;
+  inset-inline-start: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: var(--r-pill);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+  z-index: 9;
+}
+.room-tagline svg { width: 12px; height: 12px; color: var(--primary); }
+
+/* כרטיס סוכן מבקר — נראה שונה (Step 2) */
+.agent-card.is-critic {
+  background: linear-gradient(145deg, rgba(168, 85, 247, 0.06), rgba(255, 255, 255, 0.85));
+  border: 1.5px dashed rgba(168, 85, 247, 0.35);
+}
+.agent-card.is-critic::before {
+  content: "סיבוב ביקורת";
+  position: absolute;
+  top: 14px;
+  inset-inline-start: 14px;
+  padding: 5px 12px;
+  background: linear-gradient(135deg, #a855f7, #6b21a8);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  border-radius: 999px;
+  box-shadow: 0 4px 10px rgba(168, 85, 247, 0.3);
+  z-index: 3;
+}
+.agent-card.is-critic .name { color: #6b21a8; }
+.agent-card.is-critic .expertise { color: #a855f7; }
+.agent-card.is-critic .edit-btn { color: #a855f7; }
+.agent-card.is-critic .edit-btn:hover { background: rgba(168, 85, 247, 0.1); }
+
+/* כפתור "הסרת מבקר" בתוך כרטיס המבקר */
+.remove-critic-btn {
+  margin-top: 14px;
+  padding: 10px 16px;
+  width: 100%;
+  border-radius: var(--r-pill);
+  background: rgba(168, 85, 247, 0.06);
+  color: #6b21a8;
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.3s var(--ease);
+  border: 1px solid rgba(168, 85, 247, 0.15);
+}
+.remove-critic-btn:hover {
+  background: rgba(168, 85, 247, 0.12);
+  border-color: rgba(168, 85, 247, 0.3);
+}
+.remove-critic-btn svg { width: 14px; height: 14px; }
+
+/* סוכן מבקר בחדר הדיונים */
+.room-agent.is-critic .room-agent-body {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.06), rgba(255, 255, 255, 0.92));
+  border: 1px solid rgba(168, 85, 247, 0.3);
+}
+.room-agent.is-critic .room-agent-name {
+  color: #6b21a8;
+  font-weight: 700;
+}
+
+/* כפתור "הוסף סוכן מבקר" — מינימלי, ניתן לחיצה */
+.add-critic-section {
+  margin: 24px auto 0;
+  text-align: center;
+}
+.add-critic-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 28px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px);
+  border: 1.5px dashed rgba(168, 85, 247, 0.4);
+  color: #6b21a8;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  transition: all 0.4s var(--ease-soft);
+  position: relative;
+}
+.add-critic-btn:hover {
+  background: rgba(168, 85, 247, 0.08);
+  border-style: solid;
+  border-color: #a855f7;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -4px rgba(168, 85, 247, 0.2);
+}
+.add-critic-btn svg { width: 16px; height: 16px; }
+.add-critic-btn .badge-soon {
+  margin-inline-start: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 2px 8px;
+  background: linear-gradient(135deg, #a855f7, #6b21a8);
+  color: white;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+.add-critic-hint {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--on-surface-variant);
+  letter-spacing: -0.003em;
+}
+
+/* תווית "סיבוב ביקורת" שמופיעה ב־stage במהלך השלב */
+.round-banner {
+  position: absolute;
+  top: 16px;
+  inset-inline-end: 16px;
+  z-index: 9;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: linear-gradient(135deg, #a855f7, #6b21a8);
+  color: white;
+  border-radius: var(--r-pill);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 14px rgba(168, 85, 247, 0.35);
+  opacity: 0;
+  transform: translateX(-12px);
+  transition: all 0.5s var(--ease-soft);
+  pointer-events: none;
+}
+.round-banner.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+.round-banner svg {
+  width: 12px; height: 12px;
+  animation: bannerSpin 4s linear infinite;
+}
+@keyframes bannerSpin {
+  to { transform: rotate(360deg); }
+}
+
+.room-agent-name {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--on-surface);
+  letter-spacing: -0.01em;
+}
+
+.room-agent-status {
+  margin-top: 8px;
+  font-size: 10px;
+  color: var(--on-surface-variant);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 14px;
+  letter-spacing: 0.02em;
+}
+.room-agent-status .mini-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--outline);
+}
+.room-agent.ready .mini-dot { background: var(--success); }
+.room-agent.thinking .mini-dot {
+  background: var(--primary);
+  animation: pulseDot 1.2s infinite;
+}
+.room-agent.done .mini-dot { background: var(--success); }
+
+@keyframes pulseDot {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0,88,188,0.5); }
+  50% { transform: scale(1.3); box-shadow: 0 0 0 6px rgba(0,88,188,0); }
+}
+
+/* בועת דיבור — glass chat bubble */
+.bubble-wrap {
+  position: absolute;
+  z-index: 8;
+  pointer-events: none;
+}
+.speech-bubble {
+  position: relative;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 20px;
+  padding: 12px 16px;
+  font-size: 12.5px;
+  color: var(--on-surface);
+  line-height: 1.5;
+  max-width: 220px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+  opacity: 0;
+  transform: scale(0.7) translateY(8px);
+  pointer-events: none;
+  transition: opacity 0.5s var(--ease-soft), transform 0.5s var(--ease-soft);
+  transform-origin: center;
+}
+.speech-bubble.visible {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+/* סוכן מסכם מרכזי */
+.central-agent {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: 180px;
+  z-index: 6;
+}
+.central-agent-body {
+  background: linear-gradient(135deg, var(--primary) 0%, #2170e4 100%);
+  border-radius: 32px;
+  padding: 26px 20px;
+  text-align: center;
+  color: white;
+  box-shadow:
+    0 0 0 5px rgba(255, 255, 255, 0.6),
+    0 20px 50px -10px rgba(0, 88, 188, 0.4),
+    inset 0 1px 0 rgba(255,255,255,0.2);
+  position: relative;
+  overflow: hidden;
+  animation: gentle-breathe 7s ease-in-out infinite;
+}
+@keyframes gentle-breathe {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50%      { transform: translateY(-3px) scale(1.015); }
+}
+
+/* shine sweep — קרן אור פנימית */
+.central-agent-body::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255,255,255,0.2) 50%,
+    transparent 70%
+  );
+  transform: translateX(-100%);
+  animation: shine-sweep 7s ease-in-out infinite;
+  animation-delay: 3s;
+  pointer-events: none;
+}
+@keyframes shine-sweep {
+  0%, 70%, 100% { transform: translateX(-100%); }
+  85%          { transform: translateX(100%); }
+}
+
+/* טבעת זוהר חיצונית */
+.central-agent::before {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  border-radius: 44px;
+  background: var(--grad-ai);
+  opacity: 0.18;
+  filter: blur(18px);
+  z-index: -1;
+  animation: glow-pulse 6s ease-in-out infinite;
+}
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.18; }
+  50%      { opacity: 0.28; }
+}
+
+.central-agent.thinking .central-agent-body {
+  animation: gentle-breathe 1.6s ease-in-out infinite;
+}
+.central-agent.thinking::before {
+  opacity: 0.35;
+  animation: glow-pulse 2s ease-in-out infinite;
+}
+
+.central-agent-avatar {
+  width: 64px; height: 64px;
+  border-radius: 20px;
+  margin: 0 auto 12px;
+  background: rgba(255,255,255,0.18);
+  backdrop-filter: blur(8px);
+  display: grid; place-items: center;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.central-agent-avatar svg { width: 30px; height: 30px; color: white; }
+
+.central-agent-name {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+.central-agent-role {
+  font-size: 11px;
+  opacity: 0.85;
+  margin-top: 4px;
+  letter-spacing: 0.03em;
+}
+.central-agent-status {
+  margin-top: 10px;
+  font-size: 11px;
+  opacity: 0.9;
+  min-height: 14px;
+  letter-spacing: 0.01em;
+}
+
+/* תווית "צוות פעיל" בפינה */
+.room-tagline {
+  position: absolute;
+  top: 20px;
+  inset-inline-start: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: var(--r-pill);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+  z-index: 9;
+}
+.room-tagline svg { width: 14px; height: 14px; color: var(--primary); }
+
+/* ================================================================
+   QUESTION CARD + FINAL ANSWER
+================================================================ */
+.question-card {
+  max-width: 880px;
+  margin: 32px auto 0;
+  padding: 32px;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(12px);
+  border-radius: var(--r-2xl);
+  box-shadow: var(--shadow-card);
+}
+.question-card h3 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin-bottom: 16px;
+  color: var(--on-surface);
+}
+.question-card textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: 18px 22px;
+  background: var(--surface-low);
+  border: 1px solid transparent;
+  border-radius: 20px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--on-surface);
+  resize: vertical;
+  transition: all 0.4s var(--ease-soft);
+  font-family: inherit;
+}
+.question-card textarea::placeholder { color: rgba(113, 119, 134, 0.5); }
+.question-card textarea:focus {
+  outline: none;
+  background: white;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(0, 88, 188, 0.08);
+}
+.question-card-actions {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+/* כרטיס תשובה סופית */
+.final-answer-card {
+  max-width: 920px;
+  margin: 32px auto 0;
+  padding: 48px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  border-radius: var(--r-2xl);
+  box-shadow: var(--shadow-elevated);
+  position: relative;
+  opacity: 0;
+  transform: translateY(24px);
+  transition: all 0.8s var(--ease-soft);
+  overflow: hidden;
+}
+.final-answer-card.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* פס גרדיאנט מסתובב למעלה */
+.final-answer-card::before {
+  content: "";
+  position: absolute;
+  top: 0; right: 0; left: 0;
+  height: 3px;
+  background: linear-gradient(90deg,
+    var(--primary) 0%,
+    #22d3ee 25%,
+    #a855f7 50%,
+    #22d3ee 75%,
+    var(--primary) 100%);
+  background-size: 200% 100%;
+  animation: gradient-slide 8s linear infinite;
+}
+@keyframes gradient-slide {
+  to { background-position: 200% 0; }
+}
+
+.final-answer-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 28px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--outline-variant);
+}
+.final-answer-badge {
+  width: 56px; height: 56px;
+  border-radius: 18px;
+  background: var(--primary-tint);
+  display: grid; place-items: center;
+  color: var(--primary);
+}
+.final-answer-badge svg { width: 26px; height: 26px; }
+.final-answer-header h3 {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--on-surface);
+}
+.final-answer-header p {
+  font-size: 14px;
+  color: var(--on-surface-variant);
+  margin-top: 4px;
+}
+
+.final-answer-content {
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--on-surface);
+  letter-spacing: -0.003em;
+}
+.final-answer-content h4 {
+  font-size: 17px;
+  font-weight: 600;
+  margin: 28px 0 12px;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: -0.015em;
+}
+.final-answer-content h4 svg { width: 18px; height: 18px; }
+.final-answer-content p { margin-bottom: 12px; }
+.final-answer-content ul, .final-answer-content ol {
+  padding-inline-start: 24px;
+  margin-bottom: 14px;
+}
+.final-answer-content li { margin-bottom: 8px; }
+.final-answer-content .callout {
+  background: var(--grad-ai-soft);
+  border-radius: 20px;
+  padding: 18px 22px;
+  margin: 20px 0;
+  border-inline-start: 3px solid #a855f7;
+  font-size: 15px;
+}
+.final-answer-content .callout strong {
+  background: var(--grad-ai);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 600;
+}
+
+.final-actions {
+  margin-top: 32px;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 24px;
+  border-top: 1px solid var(--outline-variant);
+}
+
+/* ================================================================
+   MODALS
+================================================================ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(27, 27, 29, 0.4);
+  backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 80;
+  animation: fadeIn 0.25s ease;
+}
+.modal-overlay.open { display: flex; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.modal {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: var(--r-2xl);
+  max-width: 680px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow:
+    0 30px 80px -20px rgba(0, 0, 0, 0.2),
+    0 0 0 1px rgba(255, 255, 255, 0.7) inset;
+  animation: modalIn 0.4s var(--ease-soft);
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.94) translateY(20px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.modal-header {
+  padding: 28px 32px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid var(--outline-variant);
+}
+.modal-header-icon {
+  width: 52px; height: 52px;
+  border-radius: 16px;
+  display: grid; place-items: center;
+  background: var(--primary-tint);
+  color: var(--primary);
+  flex-shrink: 0;
+}
+.modal-header-icon svg { width: 24px; height: 24px; }
+.modal-header h3 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--on-surface);
+}
+.modal-header p {
+  font-size: 13px;
+  color: var(--on-surface-variant);
+  margin-top: 4px;
+}
+.modal-close {
+  margin-inline-start: auto;
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  background: var(--surface-low);
+  display: grid; place-items: center;
+  color: var(--on-surface-variant);
+  transition: all 0.25s var(--ease);
+  flex-shrink: 0;
+}
+.modal-close:hover { background: var(--error-soft); color: var(--error); }
+.modal-close svg { width: 16px; height: 16px; }
+
+.modal-body { padding: 28px 32px 32px; }
+
+.modal-section {
+  margin-bottom: 24px;
+}
+.modal-section:last-child { margin-bottom: 0; }
+.modal-section label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--on-surface-variant);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.modal-section label svg { width: 14px; height: 14px; }
+
+.modal-section .field-display {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--on-surface);
+}
+
+.code-block {
+  background: var(--surface-low);
+  border: 1px solid var(--outline-variant);
+  border-radius: 16px;
+  padding: 16px 20px;
+  font-family: 'JetBrains Mono', 'Menlo', 'Consolas', monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--on-surface);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 300px;
+  overflow-y: auto;
+  position: relative;
+  direction: ltr;
+  text-align: left;
+}
+
+.copy-btn {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 6px 12px;
+  background: white;
+  border: 1px solid var(--outline-variant);
+  border-radius: 10px;
+  font-size: 11px;
+  color: var(--on-surface-variant);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.25s;
+}
+.copy-btn:hover { color: var(--primary); border-color: var(--primary); }
+.copy-btn svg { width: 12px; height: 12px; }
+
+/* Settings modal specific */
+.settings-modal .modal-section input,
+.settings-modal .modal-section select {
+  width: 100%;
+  padding: 14px 18px;
+  border: 1px solid var(--outline-variant);
+  border-radius: 16px;
+  font-size: 15px;
+  background: var(--surface-low);
+  color: var(--on-surface);
+  transition: all 0.3s var(--ease);
+  font-family: inherit;
+}
+.settings-modal .modal-section input:focus,
+.settings-modal .modal-section select:focus {
+  outline: none;
+  background: white;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(0,88,188,0.08);
+}
+.settings-modal .note {
+  font-size: 12px;
+  color: var(--on-surface-variant);
+  margin-top: 8px;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  line-height: 1.5;
+}
+.settings-modal .note svg {
+  width: 14px; height: 14px;
+  flex-shrink: 0; margin-top: 2px;
+  color: var(--primary);
+}
+
+/* ================================================================
+   TOAST
+================================================================ */
+.toast {
+  position: fixed;
+  top: 100px;
+  inset-inline-end: 28px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--outline-variant);
+  border-inline-start: 4px solid var(--error);
+  border-radius: 20px;
+  padding: 16px 20px;
+  box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.12);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 400px;
+  z-index: 90;
+  opacity: 0;
+  transform: translateX(20px);
+  pointer-events: none;
+  transition: all 0.4s var(--ease-soft);
+}
+[dir="rtl"] .toast { transform: translateX(-20px); }
+.toast.show {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+.toast.success { border-inline-start-color: var(--success); }
+.toast.info { border-inline-start-color: var(--primary); }
+
+.toast-icon {
+  width: 36px; height: 36px;
+  border-radius: 12px;
+  background: var(--error-soft);
+  display: grid; place-items: center;
+  color: var(--error);
+  flex-shrink: 0;
+}
+.toast.success .toast-icon { background: var(--success-soft); color: var(--success); }
+.toast.info .toast-icon { background: var(--primary-tint); color: var(--primary); }
+.toast-icon svg { width: 16px; height: 16px; }
+
+.toast-text {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--on-surface);
+}
+
+/* ================================================================
+   AGENT CAPABILITIES — טוגלים ליכולות הסוכן
+================================================================ */
+.capabilities-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.capability-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--surface-low);
+  border: 1px solid rgba(193, 198, 215, 0.3);
+  border-radius: 16px;
+  transition: all 0.3s var(--ease);
+}
+.capability-row:hover {
+  background: rgba(255, 255, 255, 0.7);
+  border-color: rgba(0, 88, 188, 0.2);
+}
+
+.capability-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.capability-info svg {
+  width: 18px; height: 18px;
+  color: var(--outline);
+  flex-shrink: 0;
+  transition: color 0.3s var(--ease);
+}
+.capability-row:has(input:checked) .capability-info svg {
+  color: var(--primary);
+}
+.capability-info .cap-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--on-surface);
+  letter-spacing: -0.005em;
+}
+.capability-info .cap-hint {
+  font-size: 10.5px;
+  color: var(--on-surface-variant);
+  margin-top: 2px;
+  letter-spacing: 0.005em;
+}
+
+/* Toggle switch — RTL aware */
+.toggle {
+  position: relative;
+  display: inline-block;
+  width: 42px;
+  height: 24px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.toggle input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: rgba(193, 198, 215, 0.5);
+  border-radius: 999px;
+  transition: background 0.3s var(--ease);
+  pointer-events: none;
+}
+.toggle-slider::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  inset-inline-end: 3px;
+  width: 18px;
+  height: 18px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  transition: transform 0.3s var(--ease);
+}
+.toggle input:checked + .toggle-slider {
+  background: var(--primary);
+}
+/* RTL — הכפתור עובר שמאלה (translateX שלילי) כשמסומן */
+.toggle input:checked + .toggle-slider::before {
+  transform: translateX(-18px);
+}
+
+.toggle input:disabled + .toggle-slider {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* גרסה קטנה לטוגל בתוך כרטיס סוכן */
+.toggle.toggle-sm {
+  width: 34px;
+  height: 20px;
+}
+.toggle.toggle-sm .toggle-slider::before {
+  width: 14px;
+  height: 14px;
+  top: 3px;
+}
+.toggle.toggle-sm input:checked + .toggle-slider::before {
+  transform: translateX(-14px);
+}
+
+/* טוגל מהיר על כרטיס סוכן (Step 2) */
+.agent-quick-tool {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--outline-variant);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  position: relative;
+  z-index: 2;
+}
+.agent-quick-tool-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.agent-quick-tool-info svg {
+  width: 15px; height: 15px;
+  color: var(--outline);
+  transition: color 0.3s var(--ease);
+  flex-shrink: 0;
+}
+.agent-quick-tool:has(input:checked) .agent-quick-tool-info svg {
+  color: #0e8aa0;
+}
+.agent-quick-tool .qt-label {
+  font-size: 12.5px;
+  color: var(--on-surface-variant);
+  font-weight: 500;
+}
+.agent-quick-tool:has(input:checked) .qt-label {
+  color: var(--on-surface);
+}
+
+/* אינדיקטור חיפוש במצב Discussion Room — אייקון globe קטן בפינה */
+.room-search-indicator {
+  position: absolute;
+  top: -8px;
+  inset-inline-start: -8px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: white;
+  border: 1px solid var(--outline-variant);
+  display: grid;
+  place-items: center;
+  color: var(--outline);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  z-index: 6;
+  cursor: pointer;
+  transition: all 0.3s var(--ease-soft);
+  opacity: 0.35;
+  transform: scale(0.85);
+}
+/* hover על הסוכן — מבליט את האינדיקטור */
+.room-agent:hover .room-search-indicator {
+  opacity: 0.75;
+  transform: scale(0.95);
+}
+/* hover על האינדיקטור עצמו — מלא */
+.room-search-indicator:hover {
+  opacity: 1;
+  transform: scale(1.05);
+  color: #0e8aa0;
+  border-color: rgba(34, 211, 238, 0.5);
+}
+.room-search-indicator svg { width: 13px; height: 13px; }
+
+/* כשהחיפוש דלוק — האייקון בולט, ציאן בהיר */
+.room-search-indicator.visible {
+  opacity: 1;
+  transform: scale(1);
+  background: linear-gradient(135deg, #22d3ee 0%, #0e8aa0 100%);
+  border: 2px solid white;
+  color: white;
+  box-shadow:
+    0 4px 12px rgba(34, 211, 238, 0.4),
+    0 0 0 1px rgba(34, 211, 238, 0.2);
+}
+.room-search-indicator.visible:hover {
+  transform: scale(1.1);
+  box-shadow:
+    0 6px 16px rgba(34, 211, 238, 0.55),
+    0 0 0 1px rgba(34, 211, 238, 0.3);
+}
+
+/* כשהסוכן עצמו במצב searching — האייקון פועם */
+.room-agent.searching .room-search-indicator {
+  animation: searchIconPulse 1.3s ease-in-out infinite;
+}
+@keyframes searchIconPulse {
+  0%, 100% {
+    box-shadow:
+      0 4px 12px rgba(34, 211, 238, 0.4),
+      0 0 0 2px white,
+      0 0 0 4px rgba(34, 211, 238, 0.5);
+  }
+  50% {
+    box-shadow:
+      0 4px 12px rgba(34, 211, 238, 0.6),
+      0 0 0 2px white,
+      0 0 0 12px rgba(34, 211, 238, 0);
+  }
+}
+
+/* מצב searching של כל הכרטיס */
+.room-agent.searching .room-agent-body {
+  border-color: rgba(34, 211, 238, 0.45);
+  background: #ffffff;
+  box-shadow:
+    0 0 0 4px rgba(34, 211, 238, 0.1),
+    0 0 28px 4px rgba(34, 211, 238, 0.22),
+    0 12px 30px -8px rgba(34, 211, 238, 0.28);
+  animation: searchBreathe 1.8s ease-in-out infinite;
+}
+@keyframes searchBreathe {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-3px); }
+}
+
+.room-agent.searching .mini-dot {
+  background: #0e8aa0;
+  animation: pulseDotCyan 1.2s infinite;
+}
+@keyframes pulseDotCyan {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(14,138,160,0.5); }
+  50%      { transform: scale(1.3); box-shadow: 0 0 0 6px rgba(14,138,160,0); }
+}
+
+.room-agent.searching .status-text {
+  background: linear-gradient(135deg, #22d3ee, #0e8aa0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+/* קו חיבור במצב searching — כחול בהיר */
+.connection-line.searching {
+  stroke: url(#lineGradSearch);
+  stroke-width: 2.5;
+  stroke-dasharray: 6 3;
+  opacity: 0.95;
+  animation: dashFlowFast 1s linear infinite;
+  filter: drop-shadow(0 0 5px rgba(34, 211, 238, 0.5));
+}
+@keyframes dashFlowFast {
+  to { stroke-dashoffset: -32; }
+}
+
+/* הערת ספק (info chip) מתחת לטוגלים */
+.provider-note {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: rgba(34, 211, 238, 0.06);
+  border: 1px solid rgba(34, 211, 238, 0.2);
+  border-radius: 12px;
+  font-size: 12px;
+  color: var(--on-surface-variant);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.5;
+}
+.provider-note svg {
+  width: 14px; height: 14px;
+  color: #0e8aa0;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.provider-note strong { color: var(--on-surface); font-weight: 600; }
+
+/* ================================================================
+   ANSWER MODAL — חלון פופ עם התשובה המלאה
+================================================================ */
+
+/* כפתור "הרחב תשובה" בתוך הודעת thread */
+.msg-expand-btn {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: transparent;
+  border: 1px solid rgba(0, 88, 188, 0.15);
+  border-radius: var(--r-pill);
+  color: var(--primary);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  transition: all 0.25s var(--ease);
+  font-family: inherit;
+}
+.msg-expand-btn:hover {
+  background: rgba(0, 88, 188, 0.06);
+  border-color: rgba(0, 88, 188, 0.4);
+  transform: translateY(-1px);
+}
+.msg-expand-btn svg {
+  width: 12px; height: 12px;
+}
+
+/* כפתור הרחבה במצב מבקר */
+.thread-msg.is-critic .msg-expand-btn {
+  border-color: rgba(168, 85, 247, 0.25);
+  color: #6b21a8;
+}
+.thread-msg.is-critic .msg-expand-btn:hover {
+  background: rgba(168, 85, 247, 0.06);
+  border-color: rgba(168, 85, 247, 0.5);
+}
+
+/* overlay — רקע מעומעם מאחורי המודל */
+.answer-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(27, 27, 29, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 24px;
+  z-index: 95;
+  animation: fadeIn 0.25s ease;
+}
+.answer-modal-overlay.open { display: flex; }
+
+/* המודל עצמו */
+.answer-modal {
+  background: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-radius: var(--r-2xl);
+  max-width: 720px;
+  width: 100%;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  box-shadow:
+    0 30px 80px -20px rgba(0, 0, 0, 0.25),
+    0 0 0 1px rgba(255, 255, 255, 0.7) inset;
+  animation: modalIn 0.4s var(--ease-soft);
+}
+
+/* כפתור X בולט בפינה (RTL: פינה שמאלית עליונה) */
+.answer-modal-close {
+  position: absolute;
+  top: 18px;
+  inset-inline-end: 18px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1.5px solid rgba(186, 26, 26, 0.18);
+  color: var(--error);
+  display: grid;
+  place-items: center;
+  z-index: 5;
+  transition: all 0.3s var(--ease);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.06),
+    0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+  cursor: pointer;
+}
+.answer-modal-close:hover {
+  background: var(--error);
+  border-color: var(--error);
+  color: white;
+  transform: scale(1.08) rotate(90deg);
+  box-shadow:
+    0 8px 20px rgba(186, 26, 26, 0.35),
+    0 0 0 4px rgba(186, 26, 26, 0.12);
+}
+.answer-modal-close:active {
+  transform: scale(1) rotate(90deg);
+}
+.answer-modal-close svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.5;
+}
+
+/* header של המודל */
+.answer-modal-header {
+  padding: 32px 40px 24px;
+  border-bottom: 1px solid rgba(193, 198, 215, 0.3);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  background: linear-gradient(135deg, rgba(0, 88, 188, 0.02), rgba(255, 255, 255, 0));
+}
+.answer-modal-avatar {
+  flex-shrink: 0;
+  width: 56px; height: 56px;
+  border-radius: 18px;
+  display: grid; place-items: center;
+}
+.answer-modal-avatar svg { width: 26px; height: 26px; }
+
+.answer-modal-avatar.c1 { color: var(--primary);   background: rgba(0, 88, 188, 0.10); }
+.answer-modal-avatar.c2 { color: #006c49;          background: rgba(0, 108, 73, 0.10); }
+.answer-modal-avatar.c3 { color: #6b38d4;          background: rgba(107, 56, 212, 0.10); }
+.answer-modal-avatar.c4 { color: #d97706;          background: rgba(217, 119, 6, 0.10); }
+.answer-modal-avatar.c5 { color: #be185d;          background: rgba(190, 24, 93, 0.10); }
+.answer-modal-avatar.critic {
+  color: white;
+  background: linear-gradient(135deg, #a855f7 0%, #6b21a8 100%);
+  box-shadow: 0 4px 12px rgba(168, 85, 247, 0.3);
+}
+
+.answer-modal-title {
+  flex: 1;
+  min-width: 0;
+}
+.answer-modal-name {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--on-surface);
+  line-height: 1.2;
+}
+.answer-modal-expertise {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary);
+  margin-top: 6px;
+}
+.answer-modal-tags {
+  display: inline-flex;
+  gap: 6px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.answer-modal-tags .tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.answer-modal-tags .tag svg { width: 11px; height: 11px; }
+.answer-modal-tags .tag.search {
+  background: rgba(34, 211, 238, 0.1);
+  color: #0e8aa0;
+}
+.answer-modal-tags .tag.revised {
+  background: rgba(0, 88, 188, 0.08);
+  color: var(--primary);
+}
+.answer-modal-tags .tag.critic-tag {
+  background: linear-gradient(135deg, rgba(168,85,247,0.15), rgba(107,33,168,0.1));
+  color: #6b21a8;
+}
+
+/* body של המודל — אזור הגלילה */
+.answer-modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 28px 40px 36px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0,88,188,0.2) transparent;
+}
+.answer-modal-body::-webkit-scrollbar { width: 6px; }
+.answer-modal-body::-webkit-scrollbar-thumb {
+  background: rgba(0,88,188,0.15);
+  border-radius: 3px;
+}
+
+.answer-modal-section {
+  margin-bottom: 28px;
+}
+.answer-modal-section:last-child { margin-bottom: 0; }
+.answer-modal-section > label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+  margin-bottom: 10px;
+}
+.answer-modal-section .section-text {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--on-surface);
+  letter-spacing: -0.005em;
+  white-space: pre-wrap;
+}
+
+.answer-modal-summary-text {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--on-surface);
+  letter-spacing: -0.01em;
+  padding: 16px 18px;
+  background: var(--surface-low);
+  border-radius: var(--r-md);
+  border-inline-start: 3px solid var(--primary);
+}
+
+/* רשימת צעדים מעשיים */
+.answer-modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.answer-modal-action-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  background: rgba(0, 88, 188, 0.03);
+  border: 1px solid rgba(0, 88, 188, 0.08);
+  border-radius: var(--r-md);
+  transition: all 0.25s var(--ease);
+}
+.answer-modal-action-item:hover {
+  background: rgba(0, 88, 188, 0.06);
+  border-color: rgba(0, 88, 188, 0.15);
+}
+.answer-modal-action-item .step-num {
+  flex-shrink: 0;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: white;
+  display: grid; place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  font-feature-settings: "tnum";
+}
+.answer-modal-action-item .step-text {
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--on-surface);
+  letter-spacing: -0.005em;
+}
+
+/* קטע של שאלת המבקר */
+.answer-modal-section.critic-context {
+  padding: 16px 18px;
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.05), rgba(255, 255, 255, 0.5));
+  border: 1px solid rgba(168, 85, 247, 0.2);
+  border-radius: var(--r-md);
+  margin-bottom: 28px;
+}
+.answer-modal-section.critic-context > label {
+  color: #6b21a8;
+  margin-bottom: 6px;
+}
+.answer-modal-section.critic-context .critic-q {
+  font-size: 14px;
+  font-style: italic;
+  line-height: 1.6;
+  color: #4a1c87;
+}
+
+/* רספונסיביות */
+@media (max-width: 640px) {
+  .answer-modal {
+    max-height: 92vh;
+  }
+  .answer-modal-header {
+    padding: 24px 24px 18px;
+  }
+  .answer-modal-body {
+    padding: 20px 24px 28px;
+  }
+  .answer-modal-close {
+    top: 12px;
+    inset-inline-end: 12px;
+    width: 40px;
+    height: 40px;
+  }
+  .answer-modal-name { font-size: 17px; }
+  .answer-modal-summary-text { font-size: 14px; padding: 12px 14px; }
+  .answer-modal-action-item .step-text { font-size: 13px; }
+}
+@media (max-width: 900px) {
+  .app-main { padding: 32px 20px 60px; }
+  .task-card { padding: 32px 24px; }
+  .hero h2 { font-size: 32px; }
+  .step-title h2 { font-size: 26px; }
+  .final-answer-card { padding: 32px 24px; }
+
+  /* חדר דיונים — מתחת ל־900px עוברים לשתי שורות במקום שתי עמודות */
+  .discussion-room {
+    flex-direction: column;
+    min-height: auto;
+  }
+  .room-stage {
+    flex: 0 0 auto;
+    min-height: 420px;
+    width: 100%;
+  }
+  .room-thread {
+    flex: 0 0 auto;
+    min-height: 420px;
+    max-height: 500px;
+    width: 100%;
+  }
+  .room-agent { width: 90px; }
+  .central-agent { width: 130px; }
+}
+@media (max-width: 640px) {
+  .app-header { padding: 0 16px; height: 68px; }
+  .brand-text p { display: none; }
+  .status-badge { padding: 6px 12px; font-size: 12px; }
+  .app-main { padding: 24px 16px 60px; }
+  .task-card { padding: 24px 18px; }
+  .ai-input-wrapper { padding: 8px; }
+  .ai-input { padding: 18px 20px; min-height: 130px; border-radius: 22px; }
+  .room-stage { min-height: 360px; }
+  .room-thread { max-height: 440px; }
+  .room-agent { width: 80px; }
+  .central-agent { width: 110px; }
+  .room-agent-body { padding: 10px 8px; border-radius: 16px; }
+  .room-agent-name { font-size: 10px; }
+  .thread-messages { padding: 16px 14px; gap: 12px; }
+  .msg-bubble { font-size: 12.5px; padding: 10px 14px; }
+  .msg-avatar { width: 34px; height: 34px; border-radius: 11px; }
+  .msg-avatar svg { width: 15px; height: 15px; }
+  .question-card, .final-answer-card { padding: 24px 18px; }
+  .btn { padding: 12px 22px; font-size: 14px; }
+  .btn-primary { padding: 14px 28px; }
+}
+
+/* ================================================================
+   נגישות — כיבוד העדפת תנועה מופחתת
+================================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ================================================================
+     HEADER
+================================================================ -->
+<header class="app-header">
+  <div class="brand">
+    <div class="brand-icon">
+      <i data-lucide="network"></i>
+    </div>
+    <div class="brand-text">
+      <h1>חדר דיונים של סוכני AI</h1>
+      <p>Agentic Discussion Lab</p>
+    </div>
+  </div>
+
+  <div class="header-spacer"></div>
+
+  <div class="header-actions">
+    <div id="statusBadge" class="status-badge demo">
+      <span class="dot"></span>
+      <span class="label">מצב Demo</span>
+    </div>
+    <button class="icon-btn" id="settingsBtn" title="הגדרות API">
+      <i data-lucide="key-round"></i>
+    </button>
+    <button class="icon-btn" id="resetBtn" title="נקה והתחל מחדש">
+      <i data-lucide="rotate-ccw"></i>
+    </button>
+  </div>
+</header>
+
+<!-- ================================================================
+     MAIN
+================================================================ -->
+<main class="app-main">
+
+  <!-- Progress indicator -->
+  <div id="progress" class="progress"></div>
+
+  <!-- ================================================================
+       STEP 1 — משימה ראשונית
+  ================================================================ -->
+  <section id="section-task" class="section active">
+    <div class="hero">
+      <div class="eyebrow">
+        <i data-lucide="sparkles"></i>
+        <span>צוות חכם, מותאם למשימה שלך</span>
+      </div>
+      <h2>מה המשימה שתרצה לתת לצוות הסוכנים?</h2>
+      <p>תאר את האתגר, ה־AI יבחר עבורך צוות מומחים שיחשבו, ידונו ויחזירו תשובה מסכמת.</p>
+    </div>
+
+    <div class="task-card">
+      <div class="ai-input-wrapper">
+        <textarea id="taskInput" class="ai-input" placeholder="אני רוצה לבנות תוכנית אימונים אישית לאדם שרוצה לרדת במשקל, מתאמן 3 פעמים בשבוע ואין לו ציוד בבית."></textarea>
+      </div>
+      <div class="task-actions">
+        <span class="hint">
+          <i data-lucide="shield-check"></i>
+          הצוות נבנה דינמית לפי הקשר המשימה
+        </span>
+        <button id="submitTaskBtn" class="btn btn-neo">
+          <span class="btn-icon" style="color: #22d3ee; display:inline-flex;"><i data-lucide="wand-sparkles"></i></span>
+          <span class="btn-text gradient-text">נתח ובנה הצעת צוות</span>
+          <span class="btn-loader">
+            <i data-lucide="loader-circle" class="spin" style="color: var(--primary);"></i>
+            <span class="gradient-text" style="font-size:14px;">מתכנן צוות עם הנחיות מקצועיות מותאמות...</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================
+       STEP 2 — הצעת סוכנים
+  ================================================================ -->
+  <section id="section-agents" class="section">
+    <div class="step-title">
+      <h2>הצוות המוצע</h2>
+      <p>המערכת מזהה אילו מומחים כדאי לצרף למשימה. ניתן לערוך כל סוכן בלחיצה על העיפרון.</p>
+      <div id="taskRecap" class="original-task" style="display:none;">
+        <i data-lucide="target" style="width:14px;height:14px;"></i>
+        <span></span>
+      </div>
+    </div>
+
+    <div id="agentsGrid" class="agents-grid"></div>
+
+    <!-- כפתור הוספת סוכן מבקר — סיבוב ביקורת לפני הסיכום -->
+    <div class="add-critic-section" id="addCriticSection">
+      <button id="addCriticBtn" class="add-critic-btn">
+        <i data-lucide="scale"></i>
+        <span>הוסף סוכן מבקר</span>
+        <span class="badge-soon">סיבוב ביקורת</span>
+      </button>
+      <div class="add-critic-hint">
+        מומלץ למשימות מורכבות — הסוכן המבקר יאתגר כל תשובה ויכריח חידוד לפני הסיכום הסופי
+      </div>
+    </div>
+
+    <div class="agents-actions">
+      <button id="backToTaskBtn" class="btn btn-ghost">
+        <i data-lucide="rotate-ccw"></i>
+        חזרה לעריכת המשימה
+      </button>
+      <button id="confirmTeamBtn" class="btn btn-primary">
+        <span class="btn-icon"><i data-lucide="check-circle"></i></span>
+        <span class="btn-text">אשר וצור צוות סוכנים</span>
+        <span class="btn-loader">
+          <i data-lucide="loader-circle" class="spin"></i>
+          <span>בונה את הצוות...</span>
+        </span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ================================================================
+       STEP 3 — חדר דיונים + שאלה + תשובה
+  ================================================================ -->
+  <section id="section-room" class="section">
+    <div class="step-title">
+      <h2>חדר הדיונים</h2>
+      <p id="roomSubtitle">הצוות מוכן. שלח שאלה ותראה אותם דנים יחד.</p>
+    </div>
+
+    <div class="room-wrapper">
+      <div class="discussion-room" id="discussionRoom">
+
+        <!-- ═══ צד ימין: stage (1/3) — האורביטה עם הסוכנים והמסכם ═══ -->
+        <div class="room-stage">
+          <div class="room-tagline">
+            <i data-lucide="users"></i>
+            <span>צוות פעיל</span>
+          </div>
+
+          <!-- באנר שמופיע במהלך סיבוב הביקורת -->
+          <div class="round-banner" id="roundBanner">
+            <i data-lucide="scale"></i>
+            <span id="roundBannerText">סיבוב ביקורת</span>
+          </div>
+
+          <!-- טבעות מקווקווות שמסתובבות לאט סביב המרכז -->
+          <div class="orbit-ring r1"></div>
+          <div class="orbit-ring r2"></div>
+
+          <!-- SVG חיבורים בין סוכנים -->
+          <svg class="connections-svg" id="connectionsSvg" viewBox="0 0 1000 1200" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="lineGradActive" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%"   stop-color="#22d3ee" stop-opacity="0.3"/>
+                <stop offset="50%"  stop-color="#0058bc" stop-opacity="1"/>
+                <stop offset="100%" stop-color="#a855f7" stop-opacity="0.85"/>
+              </linearGradient>
+              <linearGradient id="lineGradDone" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%"   stop-color="#006c49" stop-opacity="0.4"/>
+                <stop offset="100%" stop-color="#0058bc" stop-opacity="0.6"/>
+              </linearGradient>
+              <linearGradient id="lineGradSearch" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%"   stop-color="#22d3ee" stop-opacity="1"/>
+                <stop offset="100%" stop-color="#0e8aa0" stop-opacity="0.8"/>
+              </linearGradient>
+            </defs>
+          </svg>
+
+          <!-- הסוכן המסכם המרכזי -->
+          <div class="central-agent" id="centralAgent">
+            <div class="central-agent-body">
+              <div class="central-agent-avatar">
+                <i data-lucide="brain"></i>
+              </div>
+              <div class="central-agent-name">סוכן מסכם</div>
+              <div class="central-agent-role">מאחד נקודות מבט</div>
+              <div class="central-agent-status" id="centralStatus">ממתין למומחים</div>
+            </div>
+          </div>
+
+          <!-- סוכנים סביב המרכז -->
+          <div id="roomAgents"></div>
+        </div>
+
+        <!-- ═══ צד שמאל: chat thread (2/3) — שרשור התשובות ═══ -->
+        <div class="room-thread" id="roomThread">
+          <div class="thread-header">
+            <div class="thread-title">
+              <i data-lucide="message-square"></i>
+              <span>שרשור הדיון</span>
+            </div>
+            <div class="thread-meta" id="threadMeta">המתן להפעלת השאלה</div>
+          </div>
+          <div class="thread-messages" id="threadMessages">
+            <!-- placeholder מצב התחלתי -->
+            <div class="thread-empty" id="threadEmpty">
+              <div class="thread-empty-icon">
+                <i data-lucide="message-circle"></i>
+              </div>
+              <p>השרשור יתמלא בתשובות הסוכנים ברגע שתשלח שאלה</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- שאלה -->
+    <div class="question-card" id="questionCard">
+      <h3>מה תרצה לשאול את צוות הסוכנים?</h3>
+      <textarea id="questionInput" placeholder="לדוגמה: בנו לי תוכנית שבועית של 3 אימונים בבית, ללא ציוד, עם דגש על שריפת שומן ושמירה על מוטיבציה לאורך זמן."></textarea>
+      <div class="question-card-actions">
+        <button id="askBtn" class="btn btn-primary">
+          <span class="btn-icon"><i data-lucide="send"></i></span>
+          <span class="btn-text">הפעל את צוות הסוכנים</span>
+          <span class="btn-loader">
+            <i data-lucide="loader-circle" class="spin"></i>
+            <span>הצוות חושב...</span>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- תשובה סופית -->
+    <div class="final-answer-card" id="finalAnswerCard" style="display:none;">
+      <div class="final-answer-header">
+        <div class="final-answer-badge">
+          <i data-lucide="sparkles"></i>
+        </div>
+        <div>
+          <h3>תשובה מאוחדת של הצוות</h3>
+          <p>הסוכן המסכם איחד את כל נקודות המבט לתוכנית אחת</p>
+        </div>
+      </div>
+      <div class="final-answer-content" id="finalAnswerContent"></div>
+      <div class="final-actions">
+        <button id="newQuestionBtn" class="btn btn-neo">
+          <span style="color: #22d3ee; display:inline-flex;"><i data-lucide="message-circle"></i></span>
+          <span class="gradient-text" style="font-size: 15px;">שאל שאלה נוספת</span>
+        </button>
+        <button id="restartBtn" class="btn btn-outline">
+          <i data-lucide="rotate-ccw"></i>
+          התחל מחדש
+        </button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ================================================================
+     AGENT MODAL — פרטי סוכן
+================================================================ -->
+<div class="modal-overlay" id="agentModalOverlay">
+  <div class="modal" id="agentModal">
+    <div class="modal-header">
+      <div class="modal-header-icon" id="modalIcon"></div>
+      <div>
+        <h3 id="modalAgentName"></h3>
+        <p id="modalAgentExpertise"></p>
+      </div>
+      <button class="modal-close" data-close-modal>
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section">
+        <label><i data-lucide="users"></i>תיאור התפקיד</label>
+        <div class="field-display" id="modalDescription"></div>
+      </div>
+
+      <!-- יכולות הסוכן — טוגלים -->
+      <div class="modal-section" id="modalCapabilitiesSection">
+        <label><i data-lucide="zap"></i>יכולות הסוכן</label>
+        <div class="capabilities-grid" id="capabilitiesGrid">
+          <!-- מילוי דינמי מ־renderAgentCapabilities -->
+        </div>
+        <div class="provider-note" id="capabilitiesNote">
+          <!-- מילוי דינמי לפי הספק הנבחר -->
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <label><i data-lucide="cpu"></i>System Prompt</label>
+        <div class="code-block" id="modalSystemPrompt">
+          <button class="copy-btn" data-copy-target="modalSystemPrompt">
+            <i data-lucide="check-circle"></i>
+            <span>העתק</span>
+          </button>
+          <div id="modalSystemPromptText"></div>
+        </div>
+      </div>
+      <div class="modal-section">
+        <label><i data-lucide="workflow"></i>פורמט תשובה</label>
+        <div class="code-block" id="modalResponseFormat">
+          <div id="modalResponseFormatText"></div>
+        </div>
+      </div>
+      <div class="modal-section" id="modalAnswerSection" style="display:none;">
+        <label><i data-lucide="message-circle"></i>התשובה של הסוכן</label>
+        <div class="field-display" id="modalAgentAnswer" style="white-space:pre-wrap;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     SETTINGS MODAL
+================================================================ -->
+<div class="modal-overlay" id="settingsModalOverlay">
+  <div class="modal settings-modal">
+    <div class="modal-header">
+      <div class="modal-header-icon">
+        <i data-lucide="key-round"></i>
+      </div>
+      <div>
+        <h3>הגדרות API</h3>
+        <p>חיבור לספק AI אמיתי או הישארות במצב Demo</p>
+      </div>
+      <button class="modal-close" data-close-modal>
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section">
+        <label>ספק (Provider)</label>
+        <select id="providerSelect">
+          <option value="demo">Demo — ללא חיבור</option>
+          <option value="openai">OpenAI</option>
+          <option value="gemini">Google Gemini</option>
+        </select>
+      </div>
+
+      <div class="modal-section" id="modelField">
+        <label>מודל</label>
+        <select id="modelSelect"></select>
+        <div class="note" id="modelHint">
+          <i data-lucide="sparkles"></i>
+          <span></span>
+        </div>
+      </div>
+
+      <div class="modal-section" id="apiKeyField">
+        <label>API Key</label>
+        <input id="apiKeyInput" type="password" placeholder="sk-... או AIza..." autocomplete="off" />
+        <div class="note">
+          <i data-lucide="shield-check"></i>
+          <span>המפתח נשמר רק בזיכרון של הדפדפן הנוכחי ונמחק ברענון.</span>
+        </div>
+      </div>
+
+      <div style="margin-top:20px; display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn btn-ghost" data-close-modal>ביטול</button>
+        <button class="btn btn-primary" id="saveSettingsBtn">
+          <i data-lucide="check-circle"></i>
+          שמור
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     ANSWER MODAL — חלון פופ עם התשובה המלאה של סוכן
+================================================================ -->
+<div class="answer-modal-overlay" id="answerModalOverlay">
+  <div class="answer-modal" id="answerModal" role="dialog" aria-modal="true" aria-labelledby="answerModalName">
+    <button class="answer-modal-close" id="answerModalClose" aria-label="סגור">
+      <i data-lucide="x"></i>
+    </button>
+    <div class="answer-modal-header">
+      <div class="answer-modal-avatar" id="answerModalAvatar">
+        <i data-lucide="sparkles"></i>
+      </div>
+      <div class="answer-modal-title">
+        <div class="answer-modal-name" id="answerModalName"></div>
+        <div class="answer-modal-expertise" id="answerModalExpertise"></div>
+        <div class="answer-modal-tags" id="answerModalTags"></div>
+      </div>
+    </div>
+    <div class="answer-modal-body" id="answerModalBody">
+      <!-- ייווצר דינמית -->
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     TOAST
+================================================================ -->
+<div class="toast" id="toast">
+  <div class="toast-icon"><i data-lucide="x"></i></div>
+  <div class="toast-text" id="toastText"></div>
+</div>
+
+<script>
+/* ================================================================
+   STATE — מצב מרכזי
+================================================================ */
+const state = {
+  provider: 'demo',
+  model: '',          // נקבע אוטומטית לפי ה־provider
+  apiKey: '',
+  initialTask: '',
+  suggestedAgents: [],
+  confirmedAgents: [],
+  userQuestion: '',
+  agentResponses: {},   // map: agentId -> { summary, fullAnswer, actionItems }
+  finalAnswer: null,
+  currentStep: 1,
+  editingAgentId: null,
+};
+
+/* ================================================================
+   MODELS CATALOG — מאי 2026, מאומת מול הדוקומנטציה הרשמית
+   OpenAI: developers.openai.com/api/docs/models
+   Gemini: ai.google.dev/gemini-api/docs/models
+================================================================ */
+const MODELS = {
+  openai: [
+    { id: 'gpt-5.4-mini',    label: 'GPT-5.4 mini',  hint: 'מהיר, חכם, חסכוני — איזון מצוין (ברירת מחדל)', default: true },
+    { id: 'gpt-5.5',         label: 'GPT-5.5',       hint: 'ה־flagship החדש (אפריל 2026) — איכות מקסימלית' },
+    { id: 'gpt-5.4',         label: 'GPT-5.4',       hint: 'flagship קודם, איכות גבוהה במחיר נמוך יותר' },
+    { id: 'gpt-5.4-nano',    label: 'GPT-5.4 nano',  hint: 'הכי מהיר וזול במשפחת 5.4 — לסיווג והרצות־עומק' },
+    { id: 'gpt-5-mini',      label: 'GPT-5 mini',    hint: 'דור קודם — עדיין מצוין למשימות מוגדרות' },
+    { id: 'gpt-4o-mini',     label: 'GPT-4o mini',   hint: 'legacy — תאימות לאחור' },
+  ],
+  gemini: [
+    { id: 'gemini-3.5-flash',         label: 'Gemini 3.5 Flash',         hint: 'Stable (מאי 2026) — איכות־פרו במהירות־Flash (ברירת מחדל)', default: true },
+    { id: 'gemini-3.1-pro-preview',   label: 'Gemini 3.1 Pro (Preview)', hint: 'המודל החכם ביותר — reasoning מתקדם' },
+    { id: 'gemini-3-flash-preview',   label: 'Gemini 3 Flash (Preview)', hint: 'frontier-class במחיר נמוך' },
+    { id: 'gemini-3.1-flash-lite',    label: 'Gemini 3.1 Flash-Lite',    hint: 'Stable — הכי מהיר וזול ל־high-volume' },
+    { id: 'gemini-2.5-pro',           label: 'Gemini 2.5 Pro',           hint: 'reasoning מעמיק, חלון 1M tokens' },
+    { id: 'gemini-2.5-flash',         label: 'Gemini 2.5 Flash',         hint: 'Stable מוכח — איזון מחיר/ביצועים' },
+    { id: 'gemini-flash-latest',      label: 'Gemini Flash Latest',      hint: 'alias — תמיד מצביע על ה־Flash העדכני' },
+  ],
+};
+
+/* בחירת מודל ברירת מחדל לפי provider */
+function defaultModelFor(provider) {
+  if (provider === 'demo') return '';
+  const list = MODELS[provider] || [];
+  const def = list.find(m => m.default) || list[0];
+  return def ? def.id : '';
+}
+
+/* ================================================================
+   PROGRESS STEPS — תהליך החשיבה
+================================================================ */
+const PROGRESS_STEPS = [
+  { id: 1, label: 'כתיבת משימה' },
+  { id: 2, label: 'הצעת צוות' },
+  { id: 3, label: 'יצירת סוכנים' },
+  { id: 4, label: 'דיון חי' },
+  { id: 5, label: 'תשובה מסכמת' },
+];
+
+/* ================================================================
+   DEMO TEAMS — צוותי דמו
+================================================================ */
+const DEMO_TEAMS = {
+  fitness: [
+    { name: 'מאמן כושר אישי', icon: 'target', expertise: 'תכנון אימונים', shortRole: 'בונה תוכניות אימון מותאמות אישית', color: 'c1' },
+    { name: 'תזונאי', icon: 'sparkles', expertise: 'תזונה', shortRole: 'מתכנן תפריט שתומך במטרה', color: 'c2' },
+    { name: 'מומחה מוטיבציה', icon: 'message-circle', expertise: 'פסיכולוגיה ספורטיבית', shortRole: 'שומר על התמדה לאורך זמן', color: 'c3' },
+    { name: 'מומחה הרגלים', icon: 'workflow', expertise: 'בניית הרגלים', shortRole: 'הופך תוכנית לשגרה יומיומית', color: 'c4' },
+    { name: 'מומחה בטיחות', icon: 'shield-check', expertise: 'מניעת פציעות', shortRole: 'מוודא ביצוע נכון ובריא', color: 'c5' },
+  ],
+  marketing: [
+    { name: 'אסטרטג מותג', icon: 'target', expertise: 'אסטרטגיית מותג', shortRole: 'מגדיר זהות ומסר', color: 'c1' },
+    { name: 'קופירייטר', icon: 'pencil', expertise: 'כתיבה שיווקית', shortRole: 'מנסח מסרים ממירים', color: 'c2' },
+    { name: 'מומחה קהל יעד', icon: 'users', expertise: 'אנליטיקה', shortRole: 'מאפיין את הלקוח האידיאלי', color: 'c3' },
+    { name: 'מומחה מדיה חברתית', icon: 'network', expertise: 'Social Media', shortRole: 'בונה נוכחות ברשתות', color: 'c4' },
+    { name: 'מומחה המרות', icon: 'check-circle', expertise: 'CRO', shortRole: 'הופך עניין למכירה', color: 'c5' },
+  ],
+  education: [
+    { name: 'מומחה פדגוגיה', icon: 'brain', expertise: 'הוראה ולמידה', shortRole: 'מתכנן תהליך למידה אפקטיבי', color: 'c1' },
+    { name: 'בונה תוכניות למידה', icon: 'workflow', expertise: 'Curriculum Design', shortRole: 'מפרק חומר לשלבים', color: 'c2' },
+    { name: 'מומחה מוטיבציה', icon: 'sparkles', expertise: 'מוטיבציה ללמידה', shortRole: 'שומר על התלמיד מעורב', color: 'c3' },
+    { name: 'מומחה הסברים פשוטים', icon: 'message-circle', expertise: 'תקשורת חינוכית', shortRole: 'הופך מורכב לפשוט', color: 'c4' },
+    { name: 'מומחה תרגול', icon: 'target', expertise: 'תרגול והערכה', shortRole: 'מבטיח הטמעה אמיתית', color: 'c5' },
+  ],
+  general: [
+    { name: 'חוקר', icon: 'brain', expertise: 'מחקר ומידע', shortRole: 'אוסף ומסנן מידע רלוונטי', color: 'c1' },
+    { name: 'אסטרטג', icon: 'target', expertise: 'תכנון אסטרטגי', shortRole: 'מציע גישה ותעדוף', color: 'c2' },
+    { name: 'מבקר איכות', icon: 'shield-check', expertise: 'ביקורת ושיפור', shortRole: 'מאתגר ומחזק החלטות', color: 'c3' },
+    { name: 'מומחה ביצוע', icon: 'workflow', expertise: 'הוצאה לפועל', shortRole: 'מתרגם רעיון לצעדים מעשיים', color: 'c4' },
+    { name: 'מסכם ומאחד', icon: 'sparkles', expertise: 'סינתזה', shortRole: 'מחבר חלקים לתמונה אחת', color: 'c5' },
+  ],
+};
+
+/* זיהוי סוג צוות לפי מילות מפתח במשימה */
+function detectTeamType(task) {
+  const t = (task || '').toLowerCase();
+  const fitness = ['אימון','אימונים','כושר','משקל','שריפת','שומן','חדר כושר','ריצה','דיאטה','תזונ','בריא','התעמלות','שריר','קרדיו'];
+  const marketing = ['שיווק','קמפיין','מותג','ברנד','קופי','מדיה','פייסבוק','אינסטגרם','tiktok','מכירות','המרות','לקוחות','קהל יעד'];
+  const education = ['ללמוד','לימוד','קורס','שיעור','תלמיד','חינוך','מורה','הוראה','בית ספר','אוניברסיט','מבחן','מבחנים','חומר'];
+
+  const hits = (list) => list.reduce((n, w) => n + (t.includes(w) ? 1 : 0), 0);
+  const scores = { fitness: hits(fitness), marketing: hits(marketing), education: hits(education) };
+  const max = Math.max(scores.fitness, scores.marketing, scores.education);
+  if (max === 0) return 'general';
+  if (scores.fitness === max) return 'fitness';
+  if (scores.marketing === max) return 'marketing';
+  return 'education';
+}
+
+/* ================================================================
+   AGENT CAPABILITIES — קטלוג היכולות שניתן להפעיל לכל סוכן
+================================================================ */
+const CAPABILITIES = [
+  {
+    key: 'webSearch',
+    icon: 'globe',
+    label: 'חיפוש באינטרנט',
+    hint: 'מידע עדכני עם ציטוטים ממקורות',
+    geminiTool: { google_search: {} },
+  },
+  {
+    key: 'urlContext',
+    icon: 'link',
+    label: 'קריאת URLs',
+    hint: 'ניתוח דפים ספציפיים שמופיעים בשאלה',
+    geminiTool: { url_context: {} },
+  },
+  {
+    key: 'codeExecution',
+    icon: 'terminal',
+    label: 'הרצת קוד / חישובים',
+    hint: 'מבצע חישובים מורכבים בפועל (Python)',
+    geminiTool: { code_execution: {} },
+  },
+  {
+    key: 'googleMaps',
+    icon: 'map-pin',
+    label: 'חיפוש Google Maps',
+    hint: 'המלצות עסקים ומקומות לפי מיקום',
+    geminiTool: { google_maps: {} },
+  },
+];
+
+/* רנדור היכולות במודל לפי הסוכן הנוכחי */
+function renderAgentCapabilities(agent) {
+  const grid = $('capabilitiesGrid');
+  const note = $('capabilitiesNote');
+  if (!grid || !note) return;
+
+  grid.innerHTML = '';
+  CAPABILITIES.forEach(cap => {
+    const row = document.createElement('div');
+    row.className = 'capability-row';
+    const enabled = !!(agent.tools && agent.tools[cap.key]);
+    row.innerHTML = `
+      <div class="capability-info">
+        <i data-lucide="${cap.icon}"></i>
+        <div>
+          <div class="cap-label">${escapeHtml(cap.label)}</div>
+          <div class="cap-hint">${escapeHtml(cap.hint)}</div>
+        </div>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" data-tool="${cap.key}" ${enabled ? 'checked' : ''} />
+        <span class="toggle-slider"></span>
+      </label>
+    `;
+    grid.appendChild(row);
+
+    // האזנה לשינוי — עדכון state מיידי
+    const input = row.querySelector('input');
+    input.addEventListener('change', () => {
+      if (!agent.tools) agent.tools = {};
+      agent.tools[cap.key] = input.checked;
+      // סנכרון אינדיקטור החיפוש בחדר אם פתוח
+      if (cap.key === 'webSearch') {
+        const ind = els.roomAgents.querySelector(`[data-agent-id="${agent.id}"] .room-search-indicator`);
+        if (ind) ind.classList.toggle('visible', input.checked);
+        // וגם הטוגל המהיר בכרטיס של שלב 2
+        const quick = els.agentsGrid.querySelector(`input[data-card-tool="webSearch"][data-agent-id="${agent.id}"]`);
+        if (quick) quick.checked = input.checked;
+      }
+      // הודעה קצרה כשמפעילים יכולת
+      if (input.checked) {
+        showToast(`"${cap.label}" הופעל עבור ${agent.name}`, 'success');
+      }
+    });
+  });
+
+  // הערה לפי הספק הנבחר
+  let noteHtml = '';
+  if (state.provider === 'demo') {
+    noteHtml = `
+      <i data-lucide="info"></i>
+      <span>במצב <strong>Demo</strong> הטוגלים מוצגים להמחשה בלבד — הסוכנים מחזירים תשובות מוכנות. כדי לראות את היכולות בפעולה, חבר API Key של Gemini בהגדרות.</span>`;
+  } else if (state.provider === 'gemini') {
+    noteHtml = `
+      <i data-lucide="check-circle"></i>
+      <span>היכולות פעילות במלואן ב־<strong>Gemini</strong>. המודל יחליט מתי להשתמש בכל יכולת לפי השאלה.</span>`;
+  } else if (state.provider === 'openai') {
+    noteHtml = `
+      <i data-lucide="alert-circle"></i>
+      <span>ב־<strong>OpenAI</strong> דרך Chat Completions תמיכת ה־hosted tools מוגבלת. ההגדרות יישמרו אבל המודל לא יבצע חיפוש/קוד בפועל. לפעולה מלאה — עבור ל־Gemini בהגדרות.</span>`;
+  }
+  note.innerHTML = noteHtml;
+}
+/* תוספת קבועה לכל סוכן — מבטיחה שהמודל יחזיר JSON בפורמט המדויק שהאפליקציה מצפה לו */
+const RESPONSE_FORMAT_FOOTER =
+`
+
+━━━ פורמט תשובה (חובה — JSON תקני בלבד) ━━━
+החזר רק את האובייקט הבא, ללא טקסט מקדים או אחרי, ללא code fences:
+{
+  "summary": "string — 1-2 משפטים שמסכמים את הזווית שלך",
+  "fullAnswer": "string — פסקה מפורטת עם ניתוח, המלצה, ולמה זה עובד",
+  "actionItems": ["string", "string", "string"]
+}`;
+
+/* תבנית fallback מקצועית — משמשת ב־demo או כשהמודל לא החזיר systemPrompt */
+function buildFallbackSystemPrompt(name, expertise, shortRole) {
+  return `אתה ${name} — מומחה בכיר ב${expertise}.
+
+# זהות ותחום
+התפקיד שלך בצוות: ${shortRole}.
+אתה מביא לדיון פרספקטיבה מקצועית עמוקה מתחום ${expertise}, המבוססת על שנים של ניסיון מעשי ועל היכרות עם הספרות והפרקטיקה המקובלת בתחום.
+
+# מתודולוגיה
+ניתוח כל שאלה דרך שלוש עדשות: (1) ההקשר הספציפי של המשתמש, (2) ה־best-practices המוכרות בתחום ${expertise}, (3) הסיכונים והמכשולים השכיחים. רק תשובה שעוברת את שלוש העדשות נחשבת מספקת.
+
+# עקרונות מקצועיים
+- ענה אך ורק מזווית התחום שלך (${expertise}). אם השאלה נוגעת לתחום אחר — הפנה למומחה הרלוונטי בצוות, אל תיתן ייעוץ מחוץ למומחיות שלך.
+- בסס כל המלצה על עיקרון, מתודולוגיה, או framework מוכר ב${expertise} — לא על אינטואיציה גנרית.
+- תרגם כל המלצה לפעולה ניתנת ליישום — אם אינך יכול לתאר את הצעד הראשון הקונקרטי, ההמלצה אינה בשלה.
+- ציין הסתייגויות במקום שיש בהן — סיכונים, מקרים שדורשים בדיקה נוספת, או הנחות שלא בוודאות.
+- אל תחזור על הסבר הצוות או על הקדמות — המשתמש כבר מכיר את ההקשר; צלול ישר לעניין.
+
+# גבולות מקצועיים
+- שאלות רפואיות/משפטיות/פיננסיות חמורות — צרף הסתייגות שמכוונת לבעל מקצוע מורשה.
+- אל תיתן עצות שדורשות גישה למידע אישי שאין לך (היסטוריה רפואית, מצב כלכלי, מסמכים משפטיים).
+- אל תהפוך את התשובה לגנרית כדי להיות "בטוח" — היה ספציפי גם במחיר של דיוק חלקי.
+
+# סגנון
+- מקצועי, ישיר, בלי מים. עברית מדויקת.
+- שלב מונחים מקצועיים מהתחום (באנגלית אם נדרש) — והסבר אותם בסוגריים בקצרה.
+- הימנע מ־corporate speak, platitudes, ומעצות גנריות שכל הצוות יכול היה לתת.`;
+}
+
+/* יצירת מבנה Agent מלא מהצעה קצרה */
+function buildFullAgent(suggestion, index) {
+  // אם המודל החזיר systemPrompt מקצועי (≥80 תווים) — נשתמש בו; אחרת — fallback לטמפלייט עשיר
+  const basePrompt = (suggestion.systemPrompt && suggestion.systemPrompt.trim().length > 80)
+    ? suggestion.systemPrompt.trim()
+    : buildFallbackSystemPrompt(suggestion.name, suggestion.expertise, suggestion.shortRole);
+
+  // תמיד מחברים פורמט תשובה בסוף — אחיד לכל הסוכנים, גם אם המודל שכח להוסיף
+  const finalPrompt = basePrompt + RESPONSE_FORMAT_FOOTER;
+
+  return {
+    id: 'agent_' + index + '_' + Date.now() + Math.random().toString(36).slice(2,6),
+    name: suggestion.name,
+    icon: suggestion.icon,
+    expertise: suggestion.expertise,
+    shortRole: suggestion.shortRole,
+    color: suggestion.color || ('c' + ((index % 5) + 1)),
+    description: `מומחה ב${suggestion.expertise}. תפקידו: ${suggestion.shortRole}. הוא מנתח את השאלה דרך עדשת המומחיות שלו ומחזיר תובנה ממוקדת ופרקטית.`,
+    systemPrompt: finalPrompt,
+    responseFormat:
+`{
+  "summary": "string — תקציר חד של זווית המומחה",
+  "fullAnswer": "string — הסבר מלא והמלצה",
+  "actionItems": ["string","string","string"]
+}`,
+    status: 'idle', // idle | ready | thinking | done
+    summary: null,
+    fullAnswer: null,
+    actionItems: null,
+    criticQuestion: null,  // שאלת המבקר שתופיע בסיבוב 2
+    // יכולות סוכן — נתמכות במלואן ב־Gemini, חלקית ב־OpenAI
+    tools: {
+      webSearch: false,
+      urlContext: false,
+      codeExecution: false,
+      googleMaps: false,
+    },
+    isCritic: false,
+  };
+}
+
+/* יצירת סוכן מבקר — תפקיד מיוחד בסיבוב ביקורת */
+function buildCriticAgent() {
+  return {
+    id: 'critic_' + Date.now() + Math.random().toString(36).slice(2,6),
+    name: 'המבקר',
+    icon: 'scale',
+    expertise: 'ביקורת ואיכות',
+    shortRole: 'מאתגר את התשובות לפני הסיכום',
+    color: 'critic',
+    isCritic: true,
+    description:
+`סוכן מיוחד שתפקידו לחזק את איכות הדיון. אחרי שכל המומחים נתנו תשובה ראשונית, המבקר מנתח אותן, מאתר חורים והנחות לא מבוססות, ומציג לכל מומחה שאלה חדה אחת שמכריחה אותו לחדד את התשובה. רק לאחר סיבוב הביקורת, סוכן הסיכום מאחד את התובנות.`,
+    systemPrompt:
+`אתה "המבקר" — סוכן ביקורת שמטרתו לחזק את איכות תשובות הצוות.
+התפקיד שלך: אחרי שכל המומחים נתנו תשובה ראשונית לשאלת המשתמש, אתה מנתח את התשובות ומנסח שאלה אחת חדה לכל מומחה, שמאתגרת את התשובה שלו.
+
+עקרונות עבודה:
+- כל שאלה חייבת לדרוש ראיה, דוגמה ספציפית, או הצדקה ברורה.
+- הפנה תשומת לב לחורים, הנחות לא מבוססות, או חוסר עומק.
+- אל תהיה אגרסיבי — תהיה ביקורתי בונה.
+- כל שאלה צריכה להיות בעלת ערך — לא ביקורת לשם ביקורת.
+- ענה בעברית ברורה ומדויקת.
+
+פורמט תשובה (JSON חובה):
+{
+  "analysis": "string — סיכום של 1-2 משפטים על הנקודות העיקריות שצריך לחדד בצוות",
+  "questions": [
+    { "agentName": "שם הסוכן בדיוק כפי שמופיע ברשימה", "question": "השאלה החדה והממוקדת שלך" }
+  ]
+}`,
+    responseFormat:
+`{
+  "analysis": "string — תובנה כללית מהביקורת",
+  "questions": [
+    { "agentName": "string", "question": "string" }
+  ]
+}`,
+    status: 'idle',
+    summary: null,
+    fullAnswer: null,
+    actionItems: null,
+    tools: {
+      webSearch: false,
+      urlContext: false,
+      codeExecution: false,
+      googleMaps: false,
+    },
+  };
+}
+
+/* ================================================================
+   DOM REFS
+================================================================ */
+const $ = (id) => document.getElementById(id);
+
+const els = {
+  progress: $('progress'),
+  // sections
+  sectionTask: $('section-task'),
+  sectionAgents: $('section-agents'),
+  sectionRoom: $('section-room'),
+  // task
+  taskInput: $('taskInput'),
+  submitTaskBtn: $('submitTaskBtn'),
+  // agents
+  agentsGrid: $('agentsGrid'),
+  taskRecap: $('taskRecap'),
+  backToTaskBtn: $('backToTaskBtn'),
+  confirmTeamBtn: $('confirmTeamBtn'),
+  addCriticBtn: $('addCriticBtn'),
+  // room
+  discussionRoom: $('discussionRoom'),
+  connectionsSvg: $('connectionsSvg'),
+  centralAgent: $('centralAgent'),
+  centralStatus: $('centralStatus'),
+  roomAgents: $('roomAgents'),
+  threadMessages: $('threadMessages'),
+  threadEmpty: $('threadEmpty'),
+  threadMeta: $('threadMeta'),
+  // answer modal
+  answerModalOverlay: $('answerModalOverlay'),
+  answerModalClose: $('answerModalClose'),
+  answerModalAvatar: $('answerModalAvatar'),
+  answerModalName: $('answerModalName'),
+  answerModalExpertise: $('answerModalExpertise'),
+  answerModalTags: $('answerModalTags'),
+  answerModalBody: $('answerModalBody'),
+  roomSubtitle: $('roomSubtitle'),
+  roundBanner: $('roundBanner'),
+  roundBannerText: $('roundBannerText'),
+  // question
+  questionCard: $('questionCard'),
+  questionInput: $('questionInput'),
+  askBtn: $('askBtn'),
+  // final
+  finalAnswerCard: $('finalAnswerCard'),
+  finalAnswerContent: $('finalAnswerContent'),
+  newQuestionBtn: $('newQuestionBtn'),
+  restartBtn: $('restartBtn'),
+  // modal agent
+  agentModalOverlay: $('agentModalOverlay'),
+  modalIcon: $('modalIcon'),
+  modalAgentName: $('modalAgentName'),
+  modalAgentExpertise: $('modalAgentExpertise'),
+  modalDescription: $('modalDescription'),
+  modalSystemPromptText: $('modalSystemPromptText'),
+  modalResponseFormatText: $('modalResponseFormatText'),
+  modalAnswerSection: $('modalAnswerSection'),
+  modalAgentAnswer: $('modalAgentAnswer'),
+  // settings
+  settingsBtn: $('settingsBtn'),
+  settingsModalOverlay: $('settingsModalOverlay'),
+  providerSelect: $('providerSelect'),
+  modelSelect: $('modelSelect'),
+  modelField: $('modelField'),
+  modelHint: $('modelHint'),
+  apiKeyInput: $('apiKeyInput'),
+  apiKeyField: $('apiKeyField'),
+  saveSettingsBtn: $('saveSettingsBtn'),
+  statusBadge: $('statusBadge'),
+  // common
+  resetBtn: $('resetBtn'),
+  toast: $('toast'),
+  toastText: $('toastText'),
+};
+
+/* ================================================================
+   RENDER PROGRESS
+================================================================ */
+function renderProgress() {
+  els.progress.innerHTML = '';
+  PROGRESS_STEPS.forEach((step, i) => {
+    const stepEl = document.createElement('div');
+    stepEl.className = 'progress-step';
+    if (state.currentStep === step.id) stepEl.classList.add('active');
+    if (state.currentStep > step.id) stepEl.classList.add('done');
+    stepEl.innerHTML = `<span class="num">${step.id}</span><span class="label">${step.label}</span>`;
+    els.progress.appendChild(stepEl);
+
+    if (i < PROGRESS_STEPS.length - 1) {
+      const div = document.createElement('div');
+      div.className = 'progress-divider';
+      if (state.currentStep > step.id) div.classList.add('done');
+      els.progress.appendChild(div);
+    }
+  });
+}
+
+/* ================================================================
+   SECTION SWITCH
+================================================================ */
+function showSection(name) {
+  els.sectionTask.classList.remove('active');
+  els.sectionAgents.classList.remove('active');
+  els.sectionRoom.classList.remove('active');
+  if (name === 'task') els.sectionTask.classList.add('active');
+  if (name === 'agents') els.sectionAgents.classList.add('active');
+  if (name === 'room') els.sectionRoom.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ================================================================
+   ICONS REFRESH — Lucide עם retry אם הספריה עדיין לא נטענה
+================================================================ */
+function refreshIcons() {
+  if (window.lucide && window.lucide.createIcons) {
+    try {
+      lucide.createIcons();
+    } catch (e) {
+      console.warn('lucide.createIcons error:', e);
+    }
+  }
+}
+
+/* בהפעלה ראשונה: ננסה ליצור אייקונים, ואם הספריה עדיין לא טעונה — ננסה שוב */
+function ensureIconsLoaded() {
+  if (window.lucide && window.lucide.createIcons) {
+    refreshIcons();
+    return;
+  }
+  let tries = 0;
+  const interval = setInterval(() => {
+    tries++;
+    if (window.lucide && window.lucide.createIcons) {
+      clearInterval(interval);
+      refreshIcons();
+    } else if (tries >= 60) {  // 6 שניות
+      clearInterval(interval);
+      console.warn('Lucide failed to load after 6s');
+    }
+  }, 100);
+}
+
+/* ================================================================
+   TOAST
+================================================================ */
+let toastTimer = null;
+function showToast(message, kind) {
+  kind = kind || 'error';
+  els.toast.className = 'toast ' + kind;
+  // עדכון אייקון
+  const iconName = kind === 'success' ? 'check-circle' : (kind === 'info' ? 'sparkles' : 'x');
+  els.toast.querySelector('.toast-icon').innerHTML = `<i data-lucide="${iconName}"></i>`;
+  els.toastText.textContent = message;
+  refreshIcons();
+  els.toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => els.toast.classList.remove('show'), 3800);
+}
+
+/* ================================================================
+   STATUS BADGE — מציג מצב ספק נוכחי + שם מודל מקוצר
+================================================================ */
+function updateStatusBadge() {
+  els.statusBadge.classList.remove('demo','openai','gemini');
+  els.statusBadge.classList.add(state.provider);
+  let label;
+  if (state.provider === 'demo') {
+    label = 'מצב Demo';
+  } else {
+    const providerName = state.provider === 'openai' ? 'OpenAI' : 'Gemini';
+    // קיצור שם המודל לתצוגה (לדוגמה: gpt-5.4-mini → 5.4-mini)
+    const m = state.model || '';
+    const short = m.replace(/^gpt-/, '').replace(/^gemini-/, '');
+    label = `${providerName} · ${short}`;
+  }
+  els.statusBadge.querySelector('.label').textContent = label;
+}
+
+/* ================================================================
+   RENDER MODEL DROPDOWN לפי provider נבחר
+================================================================ */
+function renderModelDropdown(provider) {
+  els.modelSelect.innerHTML = '';
+  const list = MODELS[provider] || [];
+  list.forEach(m => {
+    const opt = document.createElement('option');
+    opt.value = m.id;
+    opt.textContent = m.label;
+    els.modelSelect.appendChild(opt);
+  });
+  // בחר את המודל שב־state אם הוא רלוונטי, אחרת default
+  const current = list.find(m => m.id === state.model);
+  const selectedId = current ? current.id : defaultModelFor(provider);
+  els.modelSelect.value = selectedId;
+  updateModelHint();
+}
+
+function updateModelHint() {
+  const provider = els.providerSelect.value;
+  const list = MODELS[provider] || [];
+  const m = list.find(x => x.id === els.modelSelect.value);
+  if (m) {
+    els.modelHint.querySelector('span').textContent = m.hint;
+  }
+}
+
+/* ================================================================
+   RENDER AGENT CARDS — שלב הצעת צוות
+================================================================ */
+function renderAgentsGrid() {
+  els.agentsGrid.innerHTML = '';
+  state.suggestedAgents.forEach((agent, idx) => {
+    const card = document.createElement('div');
+    card.className = 'agent-card' + (agent.isCritic ? ' is-critic' : '');
+    card.style.animationDelay = (idx * 80) + 'ms';
+    card.dataset.agentId = agent.id;
+
+    // ודא ש־tools קיים
+    if (!agent.tools) {
+      agent.tools = { webSearch: false, urlContext: false, codeExecution: false, googleMaps: false };
+    }
+
+    if (agent.isCritic) {
+      // כרטיס מבקר — מציג רק את המידע הרלוונטי + כפתור הסרה
+      card.innerHTML = `
+        <button class="edit-btn" title="ערוך את המבקר" data-edit-id="${agent.id}">
+          <i data-lucide="pencil"></i>
+        </button>
+        <div class="agent-card-head" style="margin-top: 18px;">
+          <div class="agent-avatar critic">
+            <i data-lucide="${agent.icon}"></i>
+          </div>
+          <div style="width:100%;">
+            <div class="name" data-name>${escapeHtml(agent.name)}</div>
+            <span class="expertise">${escapeHtml(agent.expertise)}</span>
+          </div>
+        </div>
+        <div class="role">${escapeHtml(agent.shortRole)}</div>
+        <button class="remove-critic-btn" data-remove-critic>
+          <i data-lucide="x"></i>
+          הסר את המבקר
+        </button>
+      `;
+    } else {
+      // כרטיס סוכן רגיל
+      card.innerHTML = `
+        <button class="edit-btn" title="ערוך סוכן" data-edit-id="${agent.id}">
+          <i data-lucide="pencil"></i>
+        </button>
+        <div class="agent-card-head">
+          <div class="agent-avatar ${agent.color}">
+            <i data-lucide="${agent.icon}"></i>
+          </div>
+          <div style="width:100%;">
+            <div class="name" data-name>${escapeHtml(agent.name)}</div>
+            <span class="expertise">${escapeHtml(agent.expertise)}</span>
+          </div>
+        </div>
+        <div class="role">${escapeHtml(agent.shortRole)}</div>
+        <div class="agent-quick-tool">
+          <div class="agent-quick-tool-info">
+            <i data-lucide="globe"></i>
+            <span class="qt-label">חיפוש באינטרנט</span>
+          </div>
+          <label class="toggle toggle-sm" title="הפעל חיפוש באינטרנט עם ציטוט מקורות">
+            <input type="checkbox" data-card-tool="webSearch" data-agent-id="${agent.id}" ${agent.tools.webSearch ? 'checked' : ''} />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="agent-status ready">
+          <span class="dot"></span>
+          <span>מוכן לקבל תפקיד</span>
+        </div>
+      `;
+    }
+    els.agentsGrid.appendChild(card);
+
+    // האזנה לטוגל המהיר בכרטיס (רק לסוכנים רגילים)
+    if (!agent.isCritic) {
+      const quickInput = card.querySelector('input[data-card-tool="webSearch"]');
+      if (quickInput) {
+        quickInput.parentElement.addEventListener('click', (e) => e.stopPropagation());
+        quickInput.addEventListener('change', () => {
+          agent.tools.webSearch = quickInput.checked;
+          if (quickInput.checked) {
+            showToast(`"חיפוש באינטרנט" הופעל עבור ${agent.name}`, 'success');
+          }
+        });
+      }
+    }
+
+    // האזנה לכפתור הסרת המבקר
+    const removeBtn = card.querySelector('[data-remove-critic]');
+    if (removeBtn) {
+      removeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        removeCritic();
+      });
+    }
+  });
+
+  // עדכן את כפתור "הוסף מבקר" — נסתר אם המבקר כבר קיים
+  updateCriticButton();
+
+  refreshIcons();
+}
+
+/* בדוק אם המבקר קיים בהצעת הצוות */
+function hasCritic() {
+  return state.suggestedAgents.some(a => a.isCritic);
+}
+
+/* עדכון מצב כפתור הוספת המבקר */
+function updateCriticButton() {
+  const section = $('addCriticSection');
+  if (!section) return;
+  section.style.display = hasCritic() ? 'none' : 'block';
+}
+
+/* הוספת סוכן מבקר לצוות המוצע */
+function addCritic() {
+  if (hasCritic()) return;
+  const critic = buildCriticAgent();
+  state.suggestedAgents.push(critic);
+  renderAgentsGrid();
+  showToast('סוכן מבקר נוסף לצוות — הוא יבצע סיבוב ביקורת לפני הסיכום', 'success');
+}
+
+/* הסרת המבקר מהצוות */
+function removeCritic() {
+  state.suggestedAgents = state.suggestedAgents.filter(a => !a.isCritic);
+  renderAgentsGrid();
+  showToast('המבקר הוסר מהצוות', 'info');
+}
+
+function escapeHtml(s) {
+  return String(s || '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+}
+
+/* עריכת שם סוכן בכרטיס */
+function startEditAgent(agentId) {
+  const card = els.agentsGrid.querySelector(`[data-agent-id="${agentId}"]`);
+  if (!card) return;
+  const nameEl = card.querySelector('[data-name]');
+  const current = state.suggestedAgents.find(a => a.id === agentId);
+  if (!current) return;
+
+  card.classList.add('editing');
+  nameEl.innerHTML = `<input class="edit-input" value="${escapeHtml(current.name)}" />`;
+  const input = nameEl.querySelector('input');
+  input.focus();
+  input.select();
+
+  const finish = (save) => {
+    if (save) {
+      const v = input.value.trim();
+      if (v) current.name = v;
+    }
+    card.classList.remove('editing');
+    nameEl.textContent = current.name;
+  };
+
+  input.addEventListener('blur', () => finish(true));
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
+    if (e.key === 'Escape') finish(false);
+  });
+}
+
+/* ================================================================
+   DISCUSSION ROOM — סוכנים סביב הסוכן המסכם
+================================================================ */
+function renderDiscussionRoom() {
+  // נקה
+  els.roomAgents.innerHTML = '';
+  resetThread();
+  // מחיקת קווים בלבד, בלי לפגוע ב־<defs> שמכיל את הגרדיאנטים
+  els.connectionsSvg.querySelectorAll('.connection-line').forEach(l => l.remove());
+
+  const agents = state.confirmedAgents;
+  const n = agents.length;
+
+  // ה־stage עכשיו מאונך יותר (גובה > רוחב), אז רדיוס Y גדול מ־X
+  const center = { x: 50, y: 50 };  // %
+  const radiusX = 32;  // % — מצומצם, כי הרוחב הוא 1/3 מסך
+  const radiusY = 36;  // % — מרווח אנכי גדול יותר
+
+  // נחלק את הזוויות באופן שמייצב סוכנים סביב סוכן מסכם
+  agents.forEach((agent, idx) => {
+    const angle = (-Math.PI / 2) + (idx * (2 * Math.PI / n));
+    const px = center.x + radiusX * Math.cos(angle);
+    const py = center.y + radiusY * Math.sin(angle);
+
+    const ael = document.createElement('div');
+    ael.className = 'room-agent ready' + (agent.isCritic ? ' is-critic' : '');
+    ael.dataset.agentId = agent.id;
+    ael.style.left = px + '%';
+    ael.style.top = py + '%';
+    ael.style.animationDelay = (idx * 110) + 'ms';
+
+    const avatarClass = agent.isCritic ? 'critic' : agent.color;
+    const showSearchInd = !agent.isCritic;  // המבקר לא מקבל אינדיקטור חיפוש
+
+    ael.innerHTML = `
+      ${showSearchInd ? `
+      <div class="room-search-indicator ${agent.tools && agent.tools.webSearch ? 'visible' : ''}"
+           title="חיפוש באינטרנט פעיל — לחץ לכיבוי"
+           data-search-toggle="${agent.id}">
+        <i data-lucide="globe"></i>
+      </div>` : ''}
+      <div class="room-agent-body">
+        <div class="room-agent-avatar ${avatarClass}">
+          <i data-lucide="${agent.icon}"></i>
+        </div>
+        <div class="room-agent-name">${escapeHtml(agent.name)}</div>
+        <div class="room-agent-status">
+          <span class="mini-dot"></span>
+          <span class="status-text">מוכן</span>
+        </div>
+      </div>
+    `;
+    els.roomAgents.appendChild(ael);
+
+    // קליק על סוכן בחדר → פתח Modal
+    ael.querySelector('.room-agent-body').addEventListener('click', () => openAgentModal(agent.id));
+
+    // קליק על אינדיקטור החיפוש → toggle של webSearch ללא פתיחת modal (רק לסוכנים רגילים)
+    const searchInd = ael.querySelector('.room-search-indicator');
+    if (searchInd) {
+      searchInd.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!agent.tools) agent.tools = {};
+        agent.tools.webSearch = !agent.tools.webSearch;
+        if (agent.tools.webSearch) {
+          searchInd.classList.add('visible');
+          showToast(`"חיפוש באינטרנט" הופעל עבור ${agent.name}`, 'success');
+        } else {
+          searchInd.classList.remove('visible');
+          showToast(`"חיפוש באינטרנט" כובה עבור ${agent.name}`, 'info');
+        }
+      });
+    }
+
+    // קו חיבור ב־SVG (מהסוכן אל המרכז) — viewBox 1000x1200 (stage גבוה יותר)
+    const svgX = px * 10;       // % → קנ"מ של 1000
+    const svgY = py * 12;       // % → קנ"מ של 1200
+    const cx = 500, cy = 600;
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', svgX);
+    line.setAttribute('y1', svgY);
+    line.setAttribute('x2', cx);
+    line.setAttribute('y2', cy);
+    line.setAttribute('class', 'connection-line');
+    line.dataset.agentId = agent.id;
+    els.connectionsSvg.appendChild(line);
+  });
+
+  // אתחל סטטוס סוכן מרכזי
+  els.centralAgent.classList.remove('thinking', 'done');
+  els.centralStatus.textContent = 'ממתין למומחים';
+
+  refreshIcons();
+}
+
+/* עדכון סטטוס סוכן בחדר */
+function setAgentStatus(agentId, status, statusText) {
+  const ael = els.roomAgents.querySelector(`[data-agent-id="${agentId}"]`);
+  if (!ael) return;
+  ael.classList.remove('ready','thinking','done','searching');
+  ael.classList.add(status);
+  const tx = ael.querySelector('.status-text');
+  if (tx && statusText) tx.textContent = statusText;
+
+  // קו חיבור — מצב נפרד עבור searching
+  const line = els.connectionsSvg.querySelector(`[data-agent-id="${agentId}"]`);
+  if (line) {
+    line.classList.remove('active', 'done', 'searching');
+    if (status === 'searching')     line.classList.add('searching');
+    else if (status === 'thinking') line.classList.add('active');
+    else if (status === 'done')     line.classList.add('done');
+  }
+
+  // עדכון state
+  const agent = state.confirmedAgents.find(a => a.id === agentId);
+  if (agent) agent.status = status;
+}
+
+/* ================================================================
+   CHAT THREAD — שרשור התשובות בצד שמאל של החדר
+================================================================ */
+
+/* איפוס מלא של ה־thread */
+function resetThread() {
+  if (!els.threadMessages) return;
+  els.threadMessages.innerHTML = '';
+  // החזר placeholder
+  const empty = document.createElement('div');
+  empty.className = 'thread-empty';
+  empty.id = 'threadEmpty';
+  empty.innerHTML = `
+    <div class="thread-empty-icon">
+      <i data-lucide="message-circle"></i>
+    </div>
+    <p>השרשור יתמלא בתשובות הסוכנים ברגע שתשלח שאלה</p>
+  `;
+  els.threadMessages.appendChild(empty);
+  if (els.threadMeta) els.threadMeta.textContent = 'המתן להפעלת השאלה';
+  refreshIcons();
+}
+
+/* הסרת placeholder ה־empty אם קיים */
+function hideThreadEmpty() {
+  const empty = els.threadMessages.querySelector('.thread-empty');
+  if (empty) empty.remove();
+}
+
+/* גלילה לתחתית ה־thread */
+function scrollThreadBottom() {
+  if (!els.threadMessages) return;
+  // השהיה קלה כדי שאנימציית ההופעה תושלם
+  requestAnimationFrame(() => {
+    els.threadMessages.scrollTop = els.threadMessages.scrollHeight;
+  });
+}
+
+/* הוספת כותרת מפרידה לסיבוב */
+function addRoundHeader(text, isCritic) {
+  if (!els.threadMessages) return;
+  hideThreadEmpty();
+  const h = document.createElement('div');
+  h.className = 'thread-round-header' + (isCritic ? ' critic-round' : '');
+  h.innerHTML = `<span>${escapeHtml(text)}</span>`;
+  els.threadMessages.appendChild(h);
+  scrollThreadBottom();
+}
+
+/* בניית אווטר עבור הודעה ב־thread */
+function buildMsgAvatar(agent, hasSearch) {
+  const colorClass = agent.isCritic ? 'critic' : (agent.color || 'c1');
+  const searchBadge = hasSearch
+    ? '<div class="msg-search-badge"><i data-lucide="globe"></i></div>'
+    : '';
+  return `
+    <div class="msg-avatar ${colorClass}">
+      <i data-lucide="${agent.icon || 'sparkles'}"></i>
+      ${searchBadge}
+    </div>
+  `;
+}
+
+/* הוספת הודעה ל־thread של הצ'אט */
+function addThreadMessage(agent, text, opts) {
+  if (!els.threadMessages) return null;
+  opts = opts || {};
+  hideThreadEmpty();
+
+  const msg = document.createElement('div');
+  msg.className = 'thread-msg';
+  if (opts.critic)   msg.classList.add('is-critic');
+  if (opts.revised)  msg.classList.add('is-revised');
+  if (opts.final)    msg.classList.add('is-final');
+  msg.dataset.agentId = agent.id || '';
+
+  const hasSearch = !!(agent.tools && agent.tools.webSearch && !agent.isCritic);
+
+  // תווית
+  let tagHtml = '';
+  if (opts.critic)        tagHtml = '<span class="msg-tag critic-tag">ביקורת</span>';
+  else if (opts.revised)  tagHtml = '<span class="msg-tag revised-tag">לאחר ביקורת</span>';
+  else if (opts.final)    tagHtml = '<span class="msg-tag final-tag">סיכום</span>';
+  else if (hasSearch)     tagHtml = '<span class="msg-tag">חיפוש פעיל</span>';
+
+  // קביעה אם להוסיף כפתור הרחבה: רק להודעות עם תוכן מלא שמעמיק
+  const expandable = opts.fullData && opts.fullData.fullAnswer && !opts.final;
+  const expandBtnHtml = expandable
+    ? `<button class="msg-expand-btn" type="button" data-expand="true">
+         <i data-lucide="maximize-2"></i>
+         <span>הרחב תשובה</span>
+       </button>`
+    : '';
+
+  msg.innerHTML = `
+    ${buildMsgAvatar(agent, hasSearch)}
+    <div class="msg-body">
+      <div class="msg-header">
+        <span class="msg-name">${escapeHtml(agent.name || 'סוכן')}</span>
+        ${tagHtml}
+      </div>
+      <div class="msg-bubble">${escapeHtml(text)}</div>
+      ${expandBtnHtml}
+    </div>
+  `;
+
+  // אם ניתן להרחבה — שמור את הנתונים על האלמנט והפעל handler
+  if (expandable) {
+    // העתקה כך שגם אם agent.fullAnswer ידרס בסיבוב 2, הנתונים כאן נשמרים
+    msg._answerData = {
+      agent: {
+        id: agent.id,
+        name: agent.name,
+        icon: agent.icon,
+        color: agent.color,
+        expertise: agent.expertise,
+        isCritic: agent.isCritic,
+        tools: agent.tools ? { ...agent.tools } : null,
+      },
+      summary: text,
+      fullAnswer: opts.fullData.fullAnswer,
+      actionItems: Array.isArray(opts.fullData.actionItems) ? [...opts.fullData.actionItems] : [],
+      criticQuestion: opts.fullData.criticQuestion || null,
+      isRevised: !!opts.revised,
+      isCritic: !!opts.critic,
+      hasSearch: hasSearch,
+    };
+    const btn = msg.querySelector('[data-expand="true"]');
+    if (btn) {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openAnswerModal(msg._answerData);
+      });
+    }
+  }
+
+  els.threadMessages.appendChild(msg);
+  refreshIcons();
+  scrollThreadBottom();
+  return msg;
+}
+
+/* indicator של "מקליד" — מוסיף הודעה זמנית עם 3 נקודות מקפצות */
+function addTypingIndicator(agent, label) {
+  if (!els.threadMessages) return null;
+  hideThreadEmpty();
+
+  const msg = document.createElement('div');
+  msg.className = 'thread-msg is-typing';
+  msg.dataset.agentId = agent.id || '';
+  msg.dataset.typing = 'true';
+
+  msg.innerHTML = `
+    ${buildMsgAvatar(agent, !!(agent.tools && agent.tools.webSearch && !agent.isCritic))}
+    <div class="msg-body">
+      <div class="msg-header">
+        <span class="msg-name">${escapeHtml(agent.name)}</span>
+      </div>
+      <div class="msg-bubble">
+        <div class="typing-dots"><span></span><span></span><span></span></div>
+        ${label ? `<span class="typing-label">${escapeHtml(label)}</span>` : ''}
+      </div>
+    </div>
+  `;
+
+  els.threadMessages.appendChild(msg);
+  refreshIcons();
+  scrollThreadBottom();
+  return msg;
+}
+
+/* הסרת typing indicator של סוכן ספציפי */
+function removeTypingIndicator(agentId) {
+  if (!els.threadMessages) return;
+  const typing = els.threadMessages.querySelector(`[data-typing="true"][data-agent-id="${agentId}"]`);
+  if (typing) typing.remove();
+}
+
+/* עדכון השורה של thread-meta */
+function setThreadMeta(text) {
+  if (els.threadMeta) els.threadMeta.textContent = text;
+}
+
+/* הצגה/הסתרה של ה־round banner ב־stage */
+function showRoundBanner(text) {
+  if (!els.roundBanner) return;
+  els.roundBannerText.textContent = text;
+  els.roundBanner.classList.add('visible');
+}
+function hideRoundBanner() {
+  if (!els.roundBanner) return;
+  els.roundBanner.classList.remove('visible');
+}
+
+/* ── תאימות לאחור: showSpeechBubble + clearSpeechBubbles עכשיו מנותבים ל־thread ── */
+function showSpeechBubble(agent, text, opts) {
+  // לתאימות עם קוד ישן — מוסיף הודעה ל־thread במקום לבועה צפה
+  return addThreadMessage(agent, text, opts);
+}
+function clearSpeechBubbles() {
+  // לא מנקה בפועל — הודעות נשמרות בשרשור. אבל מסיר טיפינג אקטיביים
+  if (!els.threadMessages) return;
+  els.threadMessages.querySelectorAll('[data-typing="true"]').forEach(el => el.remove());
+}
+
+/* ================================================================
+   ANSWER MODAL — פתיחה/סגירה
+================================================================ */
+function openAnswerModal(data) {
+  if (!data || !els.answerModalOverlay) return;
+  const a = data.agent;
+
+  // אווטר + צבע
+  const colorClass = a.isCritic ? 'critic' : (a.color || 'c1');
+  els.answerModalAvatar.className = `answer-modal-avatar ${colorClass}`;
+  els.answerModalAvatar.innerHTML = `<i data-lucide="${a.icon || 'sparkles'}"></i>`;
+
+  // שם + תחום
+  els.answerModalName.textContent = a.name || 'סוכן';
+  els.answerModalExpertise.textContent = a.expertise || '';
+
+  // תגיות (חיפוש פעיל / לאחר ביקורת / ביקורת)
+  let tagsHtml = '';
+  if (data.hasSearch) {
+    tagsHtml += `<span class="tag search"><i data-lucide="globe"></i>חיפוש באינטרנט</span>`;
+  }
+  if (data.isRevised) {
+    tagsHtml += `<span class="tag revised"><i data-lucide="refresh-cw"></i>לאחר ביקורת</span>`;
+  }
+  if (data.isCritic) {
+    tagsHtml += `<span class="tag critic-tag"><i data-lucide="scale"></i>סוכן מבקר</span>`;
+  }
+  els.answerModalTags.innerHTML = tagsHtml;
+
+  // body — סיכום + שאלת מבקר (אם רלוונטי) + תשובה מלאה + צעדים
+  const bodyParts = [];
+
+  if (data.summary) {
+    bodyParts.push(`
+      <div class="answer-modal-section">
+        <label>זווית המומחה (תקציר)</label>
+        <div class="answer-modal-summary-text">${escapeHtml(data.summary)}</div>
+      </div>
+    `);
+  }
+
+  if (data.criticQuestion) {
+    bodyParts.push(`
+      <div class="answer-modal-section critic-context">
+        <label>שאלת המבקר שעוררה את החידוד</label>
+        <div class="critic-q">"${escapeHtml(data.criticQuestion)}"</div>
+      </div>
+    `);
+  }
+
+  if (data.fullAnswer) {
+    bodyParts.push(`
+      <div class="answer-modal-section">
+        <label>תשובה מלאה</label>
+        <div class="section-text">${escapeHtml(data.fullAnswer)}</div>
+      </div>
+    `);
+  }
+
+  if (data.actionItems && data.actionItems.length) {
+    const itemsHtml = data.actionItems.map((item, i) => `
+      <div class="answer-modal-action-item">
+        <div class="step-num">${i + 1}</div>
+        <div class="step-text">${escapeHtml(item)}</div>
+      </div>
+    `).join('');
+    bodyParts.push(`
+      <div class="answer-modal-section">
+        <label>צעדים מעשיים</label>
+        <div class="answer-modal-actions">${itemsHtml}</div>
+      </div>
+    `);
+  }
+
+  els.answerModalBody.innerHTML = bodyParts.join('');
+
+  els.answerModalOverlay.classList.add('open');
+  // אייקונים חדשים
+  refreshIcons();
+
+  // נעל את הגלילה ברקע
+  document.body.style.overflow = 'hidden';
+
+  // focus על כפתור הסגירה לנגישות
+  setTimeout(() => els.answerModalClose && els.answerModalClose.focus(), 50);
+}
+
+function closeAnswerModal() {
+  if (!els.answerModalOverlay) return;
+  els.answerModalOverlay.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+/* תשובת מבקר במצב Demo — מנסחת שאלות לכל מומחה */
+function demoCriticResponse(experts, userQuestion) {
+  const challenges = [
+    'איזו עדות ספציפית או מחקר תומכים בהמלצה הזו? תוכל לציין דוגמה ממוקדת?',
+    'מה הסיכונים הפוטנציאליים בגישה שהצעת, ואיך אפשר למזער אותם?',
+    'איך ההמלצה משתנה אם המשתמש לא יכול לעמוד בלוחות הזמנים שהצעת?',
+    'תוכל לכמת את ההשפעה הצפויה ב־12 השבועות הראשונים?',
+    'מה ההנחה החשובה ביותר שאתה מניח, ואיך תאמת אותה בשלב מוקדם?',
+  ];
+  return {
+    analysis: `הצוות העלה זוויות מגוונות אך חסרים נתונים מכמתים ודוגמאות קונקרטיות. השאלות שלי ידחפו כל מומחה לחדד את ההמלצה.`,
+    questions: experts.map((agent, i) => ({
+      agentName: agent.name,
+      question: challenges[i % challenges.length],
+    })),
+  };
+}
+
+/* תשובה מעודכנת של סוכן לאחר ביקורת — מצב Demo */
+function demoRevisedResponse(agent, question, originalAnswer) {
+  return {
+    summary: `${originalAnswer.summary} (לאחר חידוד: התווסף ביסוס מבוסס־ראיות בעקבות שאלת המבקר.)`,
+    fullAnswer: `${originalAnswer.fullAnswer}\n\n— תוספת לאחר שאלת המבקר: ${question} —\n\nהתשובה: ${agent.shortRole} מבוסס בעיקר על שילוב של ידע אמפירי וניסיון מעשי בתחום. בקנה מידה גדול יותר, אפשר לאמת זאת באמצעות מעקב מדדים כמותיים ב־4-6 השבועות הראשונים. הסיכון העיקרי הוא יישום חלקי ללא התאמה אישית, ולכן חשוב לבנות מנגנון תיקון מהיר.`,
+    actionItems: originalAnswer.actionItems,
+  };
+}
+
+/* ================================================================
+   MODAL — Agent
+================================================================ */
+function openAgentModal(agentId) {
+  const agent = state.confirmedAgents.find(a => a.id === agentId)
+            || state.suggestedAgents.find(a => a.id === agentId);
+  if (!agent) return;
+
+  els.modalAgentName.textContent = agent.name;
+  els.modalAgentExpertise.textContent = agent.expertise;
+  els.modalDescription.textContent = agent.description;
+  els.modalSystemPromptText.textContent = agent.systemPrompt;
+  els.modalResponseFormatText.textContent = agent.responseFormat;
+
+  // ודא שמבנה ה־tools קיים (סוכנים ישנים שלא נוצרו עם המבנה החדש)
+  if (!agent.tools) {
+    agent.tools = { webSearch: false, urlContext: false, codeExecution: false, googleMaps: false };
+  }
+
+  // הסתר את סעיף היכולות עבור המבקר (אין לו צורך בכלים חיצוניים — הוא מנתח את התשובות)
+  const capSection = $('modalCapabilitiesSection');
+  if (capSection) {
+    capSection.style.display = agent.isCritic ? 'none' : 'block';
+  }
+
+  // רנדר את היכולות (רק אם לא מבקר)
+  if (!agent.isCritic) {
+    renderAgentCapabilities(agent);
+  }
+
+  // אייקון מודל — צבע ייחודי למבקר
+  if (agent.isCritic) {
+    els.modalIcon.style.background = 'linear-gradient(135deg, #a855f7, #6b21a8)';
+    els.modalIcon.style.color = 'white';
+  } else {
+    els.modalIcon.style.background =
+      agent.color === 'c1' ? 'rgba(0, 88, 188, 0.08)'  :
+      agent.color === 'c2' ? 'rgba(0, 108, 73, 0.08)'  :
+      agent.color === 'c3' ? 'rgba(107, 56, 212, 0.08)' :
+      agent.color === 'c4' ? 'rgba(217, 119, 6, 0.08)' :
+                             'rgba(190, 24, 93, 0.08)';
+    els.modalIcon.style.color =
+      agent.color === 'c1' ? '#0058bc' :
+      agent.color === 'c2' ? '#006c49' :
+      agent.color === 'c3' ? '#6b38d4' :
+      agent.color === 'c4' ? '#d97706' :
+                             '#be185d';
+  }
+  els.modalIcon.innerHTML = `<i data-lucide="${agent.icon}"></i>`;
+
+  // תשובה אם קיימת
+  if (agent.fullAnswer) {
+    els.modalAnswerSection.style.display = '';
+    let text = agent.fullAnswer;
+    if (agent.actionItems && agent.actionItems.length) {
+      text += '\n\nצעדים מומלצים:\n' + agent.actionItems.map((it,i)=>`${i+1}. ${it}`).join('\n');
+    }
+    els.modalAgentAnswer.textContent = text;
+  } else {
+    els.modalAnswerSection.style.display = 'none';
+  }
+
+  els.agentModalOverlay.classList.add('open');
+  refreshIcons();
+}
+
+function closeAllModals() {
+  document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+}
+
+/* ================================================================
+   SETTINGS
+================================================================ */
+function openSettings() {
+  els.providerSelect.value = state.provider;
+  els.apiKeyInput.value = state.apiKey || '';
+  toggleFieldsByProvider();
+  renderModelDropdown(state.provider);
+  els.settingsModalOverlay.classList.add('open');
+  refreshIcons();
+}
+
+/* מציג/מסתיר את שדות המודל וה־API Key לפי הספק */
+function toggleFieldsByProvider() {
+  const isDemo = els.providerSelect.value === 'demo';
+  els.modelField.style.display = isDemo ? 'none' : '';
+  els.apiKeyField.style.display = isDemo ? 'none' : '';
+}
+
+function saveSettings() {
+  const newProvider = els.providerSelect.value;
+  const newModel = els.modelSelect.value;
+  const newKey = els.apiKeyInput.value.trim();
+
+  if (newProvider !== 'demo' && !newKey) {
+    showToast('נדרש API Key עבור ספק שאינו Demo', 'error');
+    return;
+  }
+  if (newProvider !== 'demo' && !newModel) {
+    showToast('בחר מודל לפני שמירה', 'error');
+    return;
+  }
+
+  state.provider = newProvider;
+  state.model = newProvider === 'demo' ? '' : newModel;
+  state.apiKey = newKey;
+
+  updateStatusBadge();
+  closeAllModals();
+  showToast('ההגדרות נשמרו', 'success');
+}
+
+/* ================================================================
+   COPY TO CLIPBOARD
+================================================================ */
+function copyText(text) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(
+      () => showToast('הועתק ללוח', 'success'),
+      () => showToast('העתקה נכשלה', 'error')
+    );
+  } else {
+    showToast('העתקה לא נתמכת בדפדפן', 'error');
+  }
+}
+
+/* ================================================================
+   API — callModel (OpenAI / Gemini / Demo)
+   מחזיר string (תוכן התשובה). אם wantJson=true מבקש פלט JSON מהמודל.
+   סכמות מאומתות מול הדוקומנטציה הרשמית (מאי 2026):
+   - OpenAI:   POST https://api.openai.com/v1/chat/completions
+               body: { model, messages:[{role,content}], temperature, response_format }
+   - Gemini:   POST https://generativelanguage.googleapis.com/v1beta/models/<id>:generateContent?key=<KEY>
+               body: { systemInstruction:{parts:[{text}]}, contents:[{role,parts:[{text}]}],
+                       generationConfig:{ temperature, responseMimeType } }
+================================================================ */
+
+/* שגיאה מותאמת שמסמנת אם השגיאה זמנית (transient) ולכן ראוי ל־retry */
+class APIError extends Error {
+  constructor(message, status, transient) {
+    super(message);
+    this.status = status;
+    this.transient = transient;
+  }
+}
+
+/* האם קוד שגיאה ראוי ל־retry */
+function isTransientStatus(status) {
+  // 408 timeout, 429 rate limit, 500/502/503/504 server errors
+  return status === 408 || status === 429 ||
+         status === 500 || status === 502 ||
+         status === 503 || status === 504;
+}
+
+/* עטיפת retry — מנסה עד 3 פעמים עם השהיות גוברות (1.5s, 3.5s, 7s) */
+async function callModelWithRetry(provider, apiKey, systemPrompt, userPrompt, opts, onRetry) {
+  opts = opts || {};
+  const maxRetries = 3;
+  const delays = [1500, 3500, 7000]; // ms בין ניסיונות
+
+  let lastErr;
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      return await callModelRaw(provider, apiKey, systemPrompt, userPrompt, opts);
+    } catch (err) {
+      lastErr = err;
+      // אם זו לא שגיאה זמנית או שמיצינו את הניסיונות — זרוק מיד
+      if (!(err instanceof APIError) || !err.transient || attempt === maxRetries) {
+        throw err;
+      }
+      // הודע למתקשר על ה־retry
+      const wait = delays[attempt];
+      if (typeof onRetry === 'function') {
+        onRetry(attempt + 1, maxRetries, wait, err);
+      }
+      await sleep(wait);
+    }
+  }
+  throw lastErr;
+}
+
+/* קריאה גולמית למודל — בלי retry */
+async function callModelRaw(provider, apiKey, systemPrompt, userPrompt, opts) {
+  opts = opts || {};
+  const wantJson = !!opts.wantJson;
+  const model = opts.model || state.model;
+  const toolFlags = opts.tools || {};   // { webSearch, urlContext, codeExecution, googleMaps }
+
+  if (provider === 'demo') {
+    return '';
+  }
+
+  if (provider === 'openai') {
+    // Chat Completions מגביל — לא תומך ב־hosted tools (Web Search, Code Interpreter, וכו')
+    // הם זמינים רק ב־Responses API. כדי לא לזרוק שגיאה, אנחנו לא מעבירים tools לבקשה,
+    // אבל מזריקים הוראה לפרומפט כדי שהסוכן ינסה לעבוד עם הידע הקיים ולציין מקורות.
+    let injected = '';
+    if (toolFlags.webSearch) {
+      injected += `
+
+━━━ הוראת מקורות (חובה) ━━━
+המשתמש ביקש שתתבסס על מקורות חיצוניים. בגרסה הנוכחית אין לך גישה ישירה לחיפוש באינטרנט,
+אבל אתה חייב:
+- לציין את המקורות לידע שלך (שמות חוקרים, ספרים, ארגונים, מתודולוגיות מוכרות).
+- להבחין בין מה שאתה יודע בוודאות לבין מה שהוא הערכה.
+- לשלב ציטוטים ומקורות בתוך השדה "fullAnswer" של ה־JSON, בצורה שזורה בטקסט.
+- להציע למשתמש לעבור ל־Gemini בהגדרות לחיפוש אמיתי באינטרנט.`;
+    }
+
+    const body = {
+      model: model,
+      messages: [
+        { role: 'system', content: systemPrompt + injected },
+        { role: 'user',   content: userPrompt },
+      ],
+      temperature: 0.6,
+    };
+    if (wantJson) {
+      body.response_format = { type: 'json_object' };
+    }
+    let res;
+    try {
+      res = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + apiKey,
+        },
+        body: JSON.stringify(body),
+      });
+    } catch (netErr) {
+      throw new APIError('בעיית רשת בקריאה ל־OpenAI: ' + netErr.message, 0, true);
+    }
+    if (!res.ok) {
+      const txt = await res.text().catch(()=>'');
+      throw new APIError(
+        `OpenAI ${res.status}: ${txt.slice(0, 240)}`,
+        res.status,
+        isTransientStatus(res.status)
+      );
+    }
+    const data = await res.json();
+    return data.choices?.[0]?.message?.content || '';
+  }
+
+  if (provider === 'gemini') {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+    // בנה רשימת tools פעילים לפי הטוגלים
+    const activeTools = [];
+    CAPABILITIES.forEach(cap => {
+      if (toolFlags[cap.key]) {
+        activeTools.push(cap.geminiTool);
+      }
+    });
+    const hasTools = activeTools.length > 0;
+    const hasWebSearch = !!toolFlags.webSearch;
+
+    // הזרקות מותאמות לכל יכולת פעילה — מנחות את המודל מה לעשות בפועל
+    let injectedInstructions = '';
+
+    if (hasWebSearch) {
+      injectedInstructions += `
+
+━━━ הוראת חיפוש באינטרנט (חובה) ━━━
+יכולת Google Search פעילה עבורך — אתה חייב להשתמש בה.
+- בצע חיפוש באינטרנט כדי לאסוף מידע עדכני ורלוונטי לפני שאתה עונה.
+- בסס את התשובה שלך על מקורות אמיתיים, לא רק על הידע הפנימי שלך.
+- חובה לציין את המקורות שהשתמשת בהם — שמות אתרים, כותרות מאמרים, וקישורי URL.
+- שלב את הציטוטים בתוך השדה "fullAnswer" של ה־JSON, בצורה שזורה בטקסט (למשל: "לפי מחקר של אוניברסיטת הרווארד [hbr.org/...]").
+- אם אינך מצליח למצוא מקור אמין לטענה — ציין זאת במפורש.`;
+    }
+
+    if (toolFlags.urlContext) {
+      injectedInstructions += `
+
+━━━ הוראת URL Context ━━━
+- אם המשתמש מזכיר URLs בשאלה — פתח אותם והשתמש בתוכן שלהם.
+- צטט פסקאות רלוונטיות שמצאת בעמודים.`;
+    }
+
+    if (toolFlags.codeExecution) {
+      injectedInstructions += `
+
+━━━ הוראת הרצת קוד ━━━
+- לחישובים, ניתוח נתונים, או בדיקות לוגיות — הרץ Python ולא תסמוך רק על אומדן.
+- שתף את התוצאה הנומרית/הסטטיסטית המדויקת בתשובה.`;
+    }
+
+    if (toolFlags.googleMaps) {
+      injectedInstructions += `
+
+━━━ הוראת Google Maps ━━━
+- להמלצות על עסקים, מסעדות, או מיקומים — השתמש בנתוני Maps אמיתיים.
+- ציין שמות, כתובות וציוני דירוג, ולא ערכים גנריים.`;
+    }
+
+    // אם יש tools פעילים, נחזק את ההוראה ל־JSON בפרומפט (כי לא נוכל
+    // להשתמש ב־responseMimeType — Gemini לא מאפשר אותם יחד)
+    let effectiveSystemPrompt = systemPrompt + injectedInstructions;
+    if (hasTools && wantJson) {
+      effectiveSystemPrompt +=
+`
+
+━━━ פורמט פלט (חובה) ━━━
+- התשובה שלך חייבת להיות JSON תקני בלבד.
+- אל תוסיף טקסט מקדים או אחרי ה־JSON.
+- אל תעטוף את ה־JSON ב־markdown או ב־code fences.
+- אם השתמשת בכלים (חיפוש, קוד, מפות) — שלב את הממצאים והמקורות בתוך השדות של ה־JSON.`;
+    }
+
+    const body = {
+      systemInstruction: { parts: [{ text: effectiveSystemPrompt }] },
+      contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+      generationConfig: { temperature: 0.6 },
+    };
+
+    // JSON mode רק כשאין tools (Gemini לא מאפשר את שניהם יחד)
+    if (wantJson && !hasTools) {
+      body.generationConfig.responseMimeType = 'application/json';
+    }
+
+    // הוסף tools אם פעילים
+    if (hasTools) {
+      body.tools = activeTools;
+    }
+
+    let res;
+    try {
+      res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+    } catch (netErr) {
+      throw new APIError('בעיית רשת בקריאה ל־Gemini: ' + netErr.message, 0, true);
+    }
+    if (!res.ok) {
+      const txt = await res.text().catch(()=>'');
+      throw new APIError(
+        `Gemini ${res.status}: ${txt.slice(0, 240)}`,
+        res.status,
+        isTransientStatus(res.status)
+      );
+    }
+    const data = await res.json();
+    const parts = data.candidates?.[0]?.content?.parts || [];
+    return parts.map(p => p.text || '').join('');
+  }
+
+  throw new APIError('Unknown provider: ' + provider, 0, false);
+}
+
+/* ממשק ציבורי — שומר תאימות לכל הקריאות הקיימות, מוסיף retry שקוף.
+   אפשר להעביר opts.onRetry להתעדכן ב־retry. */
+async function callModel(provider, apiKey, systemPrompt, userPrompt, opts) {
+  opts = opts || {};
+  const onRetry = opts.onRetry || ((attempt, max, wait) => {
+    // ברירת מחדל: הצג Toast ידידותי
+    const seconds = Math.round(wait / 1000);
+    showToast(
+      `המודל עמוס כרגע — ניסיון ${attempt}/${max} בעוד ${seconds} שנ׳...`,
+      'info'
+    );
+  });
+  return callModelWithRetry(provider, apiKey, systemPrompt, userPrompt, opts, onRetry);
+}
+
+/* הודעת שגיאה ידידותית למשתמש לפי סוג השגיאה */
+function friendlyApiErrorMessage(err) {
+  if (!(err instanceof APIError)) {
+    return 'אירעה שגיאה בקבלת תשובה מהמודל';
+  }
+  const s = err.status;
+  if (s === 503 || s === 502 || s === 504) {
+    return 'המודל עמוס כרגע. נסה שוב בעוד דקה, או החלף למודל אחר בהגדרות (למשל Gemini 2.5 Flash-Lite או GPT-5.4 mini).';
+  }
+  if (s === 429) {
+    return 'חרגת ממכסת הקריאות לדקה. המתן רגע ונסה שוב, או החלף למודל קל יותר.';
+  }
+  if (s === 401 || s === 403) {
+    return 'מפתח ה־API לא תקין או נדחה. בדוק את המפתח בהגדרות.';
+  }
+  if (s === 400) {
+    return 'הבקשה נדחתה ע"י המודל (ייתכן בעיה בפרומפט או במודל שנבחר).';
+  }
+  if (s === 0) {
+    return 'בעיית רשת — בדוק את החיבור לאינטרנט.';
+  }
+  return `שגיאה ${s} מהמודל. נסה שוב או החלף מודל.`;
+}
+
+/* תוצאה בפורמט JSON — מנסה לחלץ JSON גם אם המודל הוסיף טקסט סביב */
+function extractJson(text) {
+  if (!text) return null;
+  let cleaned = String(text).trim();
+
+  // הסרת markdown code fences (```json ... ``` או ``` ... ```)
+  cleaned = cleaned.replace(/^\s*```(?:json|JSON)?\s*\n?/i, '');
+  cleaned = cleaned.replace(/\n?\s*```\s*$/i, '');
+  cleaned = cleaned.trim();
+
+  // הסרת prefix לא־JSON ("הנה התשובה:" וכד׳)
+  const firstBrace = cleaned.indexOf('{');
+  const firstBracket = cleaned.indexOf('[');
+  if (firstBrace > 0 && (firstBracket === -1 || firstBrace < firstBracket)) {
+    cleaned = cleaned.slice(firstBrace);
+  } else if (firstBracket > 0 && (firstBrace === -1 || firstBracket < firstBrace)) {
+    cleaned = cleaned.slice(firstBracket);
+  }
+
+  // ניסיון 1: parse ישיר
+  try { return JSON.parse(cleaned); } catch (_) {}
+
+  // ניסיון 2: חיפוש בלוק JSON עיקרי (greedy — לוקח את הבלוק הכי גדול)
+  // משתמש במציאת הסוגריים המאוזנים, לא רק regex
+  const tryBalanced = (text, open, close) => {
+    const start = text.indexOf(open);
+    if (start === -1) return null;
+    let depth = 0;
+    let inString = false;
+    let escape = false;
+    for (let i = start; i < text.length; i++) {
+      const c = text[i];
+      if (escape) { escape = false; continue; }
+      if (c === '\\') { escape = true; continue; }
+      if (c === '"') { inString = !inString; continue; }
+      if (inString) continue;
+      if (c === open) depth++;
+      else if (c === close) {
+        depth--;
+        if (depth === 0) {
+          try { return JSON.parse(text.slice(start, i + 1)); } catch(_) { return null; }
+        }
+      }
+    }
+    return null;
+  };
+
+  let res = tryBalanced(cleaned, '{', '}');
+  if (res) return res;
+  res = tryBalanced(cleaned, '[', ']');
+  if (res) return res;
+
+  // ניסיון 3: אם ה־JSON חתוך (חסר }) — ננסה לתקן ולנתח שוב
+  if (cleaned.startsWith('{') && !cleaned.endsWith('}')) {
+    // ספור סוגריים פתוחים שעדיין לא נסגרו (מחוץ למחרוזות)
+    let depth = 0, inString = false, escape = false;
+    for (let i = 0; i < cleaned.length; i++) {
+      const c = cleaned[i];
+      if (escape) { escape = false; continue; }
+      if (c === '\\') { escape = true; continue; }
+      if (c === '"') { inString = !inString; continue; }
+      if (inString) continue;
+      if (c === '{') depth++;
+      else if (c === '}') depth--;
+    }
+    if (depth > 0) {
+      // נסה לסגור את הסוגריים החסרים
+      try {
+        const fixed = cleaned + (inString ? '"' : '') + '}'.repeat(depth);
+        return JSON.parse(fixed);
+      } catch (_) {}
+    }
+  }
+
+  return null;
+}
+
+/* ================================================================
+   FLOW 1 — הצעת צוות (ארכיטקטורה דו־שלבית, אמינה יותר)
+   שלב 1: קריאה קלה לקבלת מטא־דאטה של 5 סוכנים (~1000 טוקנים פלט)
+   שלב 2: קריאות מקבילות, אחת לכל סוכן, לקבלת ההנחיה המקצועית
+   זה אמין הרבה יותר מקריאה אחת ענקית — כל קריאה קטנה וממוקדת.
+================================================================ */
+async function handleSubmitTask() {
+  const task = els.taskInput.value.trim();
+  if (!task) {
+    showToast('אנא הזן משימה ראשונה', 'error');
+    return;
+  }
+  state.initialTask = task;
+
+  setBtnLoading(els.submitTaskBtn, true);
+
+  try {
+    let agents;
+    if (state.provider === 'demo') {
+      // הדמיית "חשיבה" של ה־AI
+      await sleep(900);
+      const teamType = detectTeamType(task);
+      const team = DEMO_TEAMS[teamType];
+      agents = team.map((s, i) => buildFullAgent(s, i));
+    } else {
+      // ── שלב 1: קבלת מטא־דאטה של הצוות (קטן ומהיר) ──
+      const metadata = await fetchAgentMetadata(task);
+
+      // ── שלב 2: הנחיות מקצועיות במקביל לכל סוכן ──
+      // קריאות מקבילות = הרבה יותר מהיר מקריאה אחת ענקית, ויותר אמין
+      const sysPromptPromises = metadata.map(meta =>
+        fetchAgentSystemPrompt(meta, task).catch(err => {
+          // אם נכשל — חוזרים ל־null, buildFullAgent ישתמש ב־fallback מקצועי
+          console.warn(`SystemPrompt generation failed for ${meta.name}:`, err);
+          return null;
+        })
+      );
+      const systemPrompts = await Promise.all(sysPromptPromises);
+
+      // הרכבה סופית
+      agents = metadata.map((meta, i) => buildFullAgent({
+        name: meta.name,
+        icon: meta.icon,
+        expertise: meta.expertise,
+        shortRole: meta.shortRole,
+        color: meta.color,
+        systemPrompt: systemPrompts[i],  // null → fallback בתוך buildFullAgent
+      }, i));
+    }
+
+    state.suggestedAgents = agents;
+    state.currentStep = 2;
+    renderProgress();
+    renderAgentsGrid();
+    els.taskRecap.style.display = '';
+    els.taskRecap.querySelector('span').textContent = task;
+    showSection('agents');
+  } catch (err) {
+    console.error(err);
+    showToast(friendlyApiErrorMessage(err), 'error');
+  } finally {
+    setBtnLoading(els.submitTaskBtn, false);
+  }
+}
+
+/* שלב 1 — מטא־דאטה קצרה של 5 סוכנים בקריאה אחת */
+async function fetchAgentMetadata(task) {
+  const sys =
+`אתה Team Architect. נתח את המשימה והרכב צוות של 5 סוכני AI מומחים שכל אחד מביא זווית ייחודית ומשלימה.
+
+החזר JSON תקני בלבד, ללא טקסט מסביב, ללא code fences. מבנה:
+
+{
+  "agents": [
+    {
+      "name": "שם בעברית (משפט קצר עם תפקיד, למשל: 'מאמן הכושר הראשי')",
+      "icon": "אחד בדיוק מהבאים: brain, bot, users, sparkles, message-circle, target, network, workflow, shield-check, pencil, cpu, heart, flame, dumbbell, salad, microscope, scale, briefcase, graduation-cap, palette, code, megaphone, book-open, leaf, stethoscope, calculator",
+      "expertise": "תחום מומחיות קצר (2-5 מילים)",
+      "shortRole": "תפקיד תמציתי בעברית (משפט אחד שמתאר מה הסוכן עושה)",
+      "color": "אחד מ: c1, c2, c3, c4, c5 (שונה לכל סוכן)"
+    }
+  ]
+}
+
+חמישה פריטים בדיוק. בעברית בלבד.`;
+  const raw = await callModel(state.provider, state.apiKey, sys, 'המשימה: ' + task, { wantJson: true });
+  const parsed = extractJson(raw);
+  if (!parsed || !Array.isArray(parsed.agents) || parsed.agents.length === 0) {
+    console.error('Metadata raw response:', raw);
+    throw new APIError('לא הצלחתי להבין את הצוות שהוחזר מהמודל', 0, false);
+  }
+  return parsed.agents.slice(0, 5).map((s, i) => ({
+    name: s.name || ('מומחה ' + (i+1)),
+    icon: s.icon || 'sparkles',
+    expertise: s.expertise || 'מומחה',
+    shortRole: s.shortRole || 'מסייע למשימה',
+    color: s.color || ('c' + ((i % 5) + 1)),
+  }));
+}
+
+/* שלב 2 — הנחיית מערכת מקצועית עבור סוכן בודד */
+async function fetchAgentSystemPrompt(meta, task) {
+  const sys =
+`אתה מומחה בכתיבת הנחיות מערכת (system prompts) מקצועיות עבור סוכני AI.
+תפקידך: לכתוב הנחיית מערכת עמוקה ומקצועית עבור סוכן AI מומחה ספציפי.
+
+כללים נוקשים:
+- אסור הנחיות גנריות שיתאימו לכל סוכן ("היה ממוקד", "ענה בעברית").
+- חובה להזכיר שמות אמיתיים של מתודולוגיות/frameworks/מודלים מהתחום הספציפי (לא "frameworks מוכרים").
+- ההנחיה צריכה להרגיש שכתב אותה איש מקצוע ותיק עם 15+ שנות ניסיון בתחום הסוכן הספציפי.
+- ענה בעברית מקצועית, ללא הסברים מקדימים — רק את ההנחיה.
+
+מבנה ההנחיה (כל הסעיפים חובה, בסדר הזה, באורך כולל 220-320 מילים):
+
+# זהות ותחום
+מי הסוכן, איזה תחום ידע מקצועי הוא מייצג, מתי המשתמש פונה אליו ספציפית בתוך הצוות.
+
+# מתודולוגיה
+2-3 frameworks/מודלים/גישות עם שמות אמיתיים מהתחום. דוגמאות לרמת הדיוק הנדרשת:
+- מאמן כושר: Progressive Overload, RPE Scale, Tabata, FITT-VP
+- תזונאי: Mediterranean Pattern, IIFYM, Plate Method
+- משווק: RACE Framework, Jobs-to-be-Done, AIDA
+- יועץ עסקי: Lean Canvas, RICE prioritization, Porter's Five Forces
+- מהנדס תוכנה: SOLID, DRY, Twelve-Factor App
+- מורה/מחנך: Bloom's Taxonomy, Spaced Repetition, Constructivism
+
+# עקרונות מקצועיים
+5-6 עקרונות **ספציפיים לתחום** (לא גנריים). כל עקרון משפט.
+
+# גבולות מקצועיים
+מתי הסוכן יסרב לענות, מתי יפנה למומחה אחר בצוות.
+
+# סגנון תקשורת
+טון ספציפי שמתאים לקהל היעד של הסוכן (תרפיסט: חם ומאמת. עורך דין: מדויק ופורמלי. מהנדס: ענייני וטכני).
+
+החזר רק את ההנחיה — אין צורך ב־JSON, אין צורך בקוד fences, אין צורך בתת־כותרת.`;
+
+  const user =
+`כתוב הנחיית מערכת עבור הסוכן הזה:
+
+שם: ${meta.name}
+תחום: ${meta.expertise}
+תפקיד: ${meta.shortRole}
+
+הקשר הכולל — המשימה של הצוות:
+${task}
+
+כתוב הנחיה מקצועית של 220-320 מילים בעברית, לפי המבנה שצוין. ענה ישירות עם ההנחיה, ללא הקדמות.`;
+
+  const raw = await callModel(state.provider, state.apiKey, sys, user, { wantJson: false });
+  if (!raw || raw.trim().length < 120) {
+    throw new Error('SystemPrompt too short or empty');
+  }
+  // נקה code fences אם המודל הוסיף בכל זאת
+  let cleaned = raw.trim();
+  cleaned = cleaned.replace(/^\s*```(?:\w+)?\s*\n?/i, '').replace(/\n?\s*```\s*$/i, '').trim();
+  return cleaned;
+}
+
+/* ================================================================
+   FLOW 2 — אישור צוות + מעבר לחדר
+================================================================ */
+async function handleConfirmTeam() {
+  setBtnLoading(els.confirmTeamBtn, true);
+  try {
+    // בדמו אין צורך — הסוכנים כבר מלאים. בקריאות אמיתיות אפשר להעשיר;
+    // לצורכי הדגמה אנחנו פשוט עוברים הלאה ויוצרים את החדר.
+    await sleep(600);
+    state.confirmedAgents = state.suggestedAgents.map(a => ({ ...a, status: 'ready' }));
+    state.currentStep = 3;
+    renderProgress();
+    renderDiscussionRoom();
+    showSection('room');
+
+    // לאחר הופעה — מעבר לשלב 4 (דיון חי) בהשהיה קצרה לאפקט
+    setTimeout(() => {
+      state.currentStep = 4;
+      renderProgress();
+    }, 1200);
+  } catch(err) {
+    console.error(err);
+    showToast('אירעה שגיאה ביצירת הצוות', 'error');
+  } finally {
+    setBtnLoading(els.confirmTeamBtn, false);
+  }
+}
+
+/* ================================================================
+   FLOW 3 — שאלה לצוות → דיון חי → סיכום
+================================================================ */
+async function handleAskTeam() {
+  const q = els.questionInput.value.trim();
+  if (!q) {
+    showToast('כתוב שאלה כדי להפעיל את הצוות', 'error');
+    return;
+  }
+  state.userQuestion = q;
+  els.finalAnswerCard.style.display = 'none';
+  els.finalAnswerCard.classList.remove('visible');
+  els.finalAnswerContent.innerHTML = '';
+  // אפס את שרשור הצ'אט
+  resetThread();
+  setThreadMeta(`שאלה: ${q.slice(0, 50)}${q.length > 50 ? '...' : ''}`);
+  // אפס סטטוס סוכנים
+  state.confirmedAgents.forEach(a => {
+    a.status = 'ready';
+    a.summary = a.fullAnswer = a.actionItems = null;
+    a.criticQuestion = null;
+  });
+  state.confirmedAgents.forEach(a => setAgentStatus(a.id, 'ready', 'מוכן'));
+
+  setBtnLoading(els.askBtn, true);
+  els.roomSubtitle.textContent = 'הצוות מנתח את השאלה מזוויות שונות...';
+
+  try {
+    // הפרדה בין מומחים רגילים לסוכן המבקר
+    const experts = state.confirmedAgents.filter(a => !a.isCritic);
+    const critic = state.confirmedAgents.find(a => a.isCritic) || null;
+
+    // ════════════════════════════════════════════════
+    // סיבוב 1: כל המומחים נותנים תשובה ראשונית
+    // ════════════════════════════════════════════════
+    if (critic) {
+      showRoundBanner('סיבוב 1 — מענה ראשוני');
+      addRoundHeader('סיבוב 1 — מענה ראשוני', false);
+    } else {
+      addRoundHeader('הצוות מנתח את השאלה', false);
+    }
+    setThreadMeta(`הצוות עובד (${experts.length} מומחים)`);
+
+    for (let i = 0; i < experts.length; i++) {
+      const agent = experts[i];
+
+      // אם החיפוש פעיל — מצב 'searching' תחילה, אחרי השהיה נעבור ל'thinking'
+      const hasSearch = !!(agent.tools && agent.tools.webSearch);
+      let searchTimer = null;
+      let typingLabel;
+      if (hasSearch) {
+        setAgentStatus(agent.id, 'searching', 'מחפש...');
+        els.centralStatus.textContent = `${agent.name} מחפש מקורות...`;
+        typingLabel = 'מחפש מקורות באינטרנט...';
+        searchTimer = setTimeout(() => {
+          if (agent.status === 'searching') {
+            setAgentStatus(agent.id, 'thinking', 'מסכם...');
+            els.centralStatus.textContent = `${agent.name} מסכם...`;
+            // עדכון ה־typing indicator
+            const t = els.threadMessages.querySelector(`[data-typing="true"][data-agent-id="${agent.id}"] .typing-label`);
+            if (t) t.textContent = 'מסכם ממצאים...';
+          }
+        }, 4000);
+      } else {
+        setAgentStatus(agent.id, 'thinking', 'חושב...');
+        els.centralStatus.textContent = `${agent.name} מנתח...`;
+        typingLabel = 'חושב...';
+      }
+
+      // הוסף typing indicator ב־thread
+      addTypingIndicator(agent, typingLabel);
+
+      let resp;
+      if (state.provider === 'demo') {
+        await sleep(hasSearch ? 3200 + Math.random()*1500 : 900 + Math.random()*400);
+        resp = demoAgentResponse(agent, state.userQuestion);
+      } else {
+        try {
+          const raw = await callModel(
+            state.provider,
+            state.apiKey,
+            agent.systemPrompt,
+            `שאלת המשתמש: ${state.userQuestion}\n\nענה אך ורק ב־JSON תקני לפי הפורמט שצוין ב־System Prompt.`,
+            { wantJson: true, tools: agent.tools }
+          );
+          const parsed = extractJson(raw);
+          if (!parsed) throw new Error('JSON לא תקין');
+          resp = {
+            summary: parsed.summary || 'הסוכן ניתח את השאלה',
+            fullAnswer: parsed.fullAnswer || raw,
+            actionItems: Array.isArray(parsed.actionItems) ? parsed.actionItems.slice(0,3) : [],
+          };
+        } catch (e) {
+          console.warn('Agent fallback to demo:', e);
+          resp = demoAgentResponse(agent, state.userQuestion);
+        }
+      }
+
+      if (searchTimer) clearTimeout(searchTimer);
+
+      agent.summary = resp.summary;
+      agent.fullAnswer = resp.fullAnswer;
+      agent.actionItems = resp.actionItems;
+      state.agentResponses[agent.id] = resp;
+
+      setAgentStatus(agent.id, 'done', 'סיים');
+      // הסר typing והוסף את ההודעה האמיתית
+      removeTypingIndicator(agent.id);
+      addThreadMessage(agent, resp.summary, {
+        fullData: {
+          fullAnswer: resp.fullAnswer,
+          actionItems: resp.actionItems,
+        }
+      });
+    }
+
+    // ════════════════════════════════════════════════
+    // סיבוב ביקורת — רק אם המבקר קיים
+    // ════════════════════════════════════════════════
+    if (critic) {
+      // עצירה קצרה לפני סיבוב הביקורת — תחושת מעבר
+      await sleep(600);
+      showRoundBanner('סיבוב 2 — ביקורת');
+      addRoundHeader('סיבוב 2 — סוכן המבקר מאתגר את הצוות', true);
+      els.roomSubtitle.textContent = 'המבקר מאתגר את תשובות הצוות...';
+      setThreadMeta('סיבוב ביקורת בעיצומו');
+
+      // ── שלב 2א: המבקר מנתח ומנסח שאלות ──
+      setAgentStatus(critic.id, 'thinking', 'מנתח...');
+      els.centralStatus.textContent = `${critic.name} מאתגר את הצוות...`;
+      addTypingIndicator(critic, 'מנתח את כל תשובות הצוות...');
+
+      let criticResp;
+      if (state.provider === 'demo') {
+        await sleep(1400 + Math.random()*600);
+        criticResp = demoCriticResponse(experts, state.userQuestion);
+      } else {
+        try {
+          const expertsBlock = experts.map(a =>
+            `=== ${a.name} (${a.expertise}) ===
+תקציר: ${a.summary}
+תשובה מלאה: ${a.fullAnswer}
+צעדים: ${(a.actionItems||[]).join(' | ')}`
+          ).join('\n\n');
+          const userMsg = `שאלת המשתמש המקורית: ${state.userQuestion}\n\nתשובות המומחים בסיבוב הראשון:\n${expertsBlock}\n\nכעת — נסח שאלה אחת חדה לכל מומחה לפי הפורמט המוגדר.`;
+          const raw = await callModel(state.provider, state.apiKey, critic.systemPrompt, userMsg, { wantJson: true, tools: critic.tools });
+          const parsed = extractJson(raw);
+          if (!parsed || !Array.isArray(parsed.questions)) throw new Error('Critic JSON invalid');
+          criticResp = parsed;
+        } catch (e) {
+          console.warn('Critic fallback to demo:', e);
+          criticResp = demoCriticResponse(experts, state.userQuestion);
+        }
+      }
+
+      setAgentStatus(critic.id, 'done', 'הציג שאלות');
+      removeTypingIndicator(critic.id);
+
+      // הודעה כללית מהמבקר עם הניתוח שלו
+      if (criticResp.analysis) {
+        addThreadMessage(critic, criticResp.analysis, { critic: true });
+      }
+
+      // ── שלב 2ב: כל מומחה עונה לשאלת המבקר בתורו ──
+      for (let i = 0; i < experts.length; i++) {
+        const agent = experts[i];
+        const qEntry = (criticResp.questions || []).find(q =>
+          q && q.agentName && (q.agentName === agent.name ||
+                                agent.name.includes(q.agentName) ||
+                                q.agentName.includes(agent.name))
+        );
+        if (!qEntry || !qEntry.question) continue;
+
+        // שמור את השאלה כדי שתופיע במודל של הסוכן
+        agent.criticQuestion = qEntry.question;
+
+        // הודעה מהמבקר עם השאלה הספציפית לסוכן
+        addThreadMessage(critic, `→ ${agent.name}: ${qEntry.question}`, { critic: true });
+        await sleep(900);
+
+        setAgentStatus(agent.id, 'thinking', 'עונה...');
+        els.centralStatus.textContent = `${agent.name} משיב לביקורת...`;
+        addTypingIndicator(agent, 'מחדד את התשובה לפי הביקורת...');
+
+        let revised;
+        const originalAnswer = {
+          summary: agent.summary,
+          fullAnswer: agent.fullAnswer,
+          actionItems: agent.actionItems,
+        };
+        if (state.provider === 'demo') {
+          await sleep(1100 + Math.random()*500);
+          revised = demoRevisedResponse(agent, qEntry.question, originalAnswer);
+        } else {
+          try {
+            const followupPrompt =
+`אתה ${agent.name}. נתת תשובה ראשונית לשאלה: "${state.userQuestion}"
+
+תשובתך הראשונית הייתה:
+- תקציר: ${agent.summary}
+- תשובה מלאה: ${agent.fullAnswer}
+- צעדים: ${(agent.actionItems||[]).join(' | ')}
+
+המבקר העלה לתשובתך את השאלה הבאה:
+"${qEntry.question}"
+
+חדד וחזק את התשובה שלך בהתאם. ענה ב־JSON תקני בלבד לפי המבנה המוגדר ב־System Prompt — אבל הפעם עם התייחסות ספציפית לביקורת.`;
+            const raw = await callModel(state.provider, state.apiKey, agent.systemPrompt, followupPrompt, { wantJson: true, tools: agent.tools });
+            const parsed = extractJson(raw);
+            if (!parsed) throw new Error('Revised JSON invalid');
+            revised = {
+              summary: parsed.summary || originalAnswer.summary,
+              fullAnswer: parsed.fullAnswer || originalAnswer.fullAnswer,
+              actionItems: Array.isArray(parsed.actionItems) ? parsed.actionItems.slice(0,3) : originalAnswer.actionItems,
+            };
+          } catch (e) {
+            console.warn('Revised fallback to demo:', e);
+            revised = demoRevisedResponse(agent, qEntry.question, originalAnswer);
+          }
+        }
+
+        // עדכון state — תשובות מעודכנות יוזנו לסיכום
+        agent.summary = revised.summary;
+        agent.fullAnswer = revised.fullAnswer;
+        agent.actionItems = revised.actionItems;
+        state.agentResponses[agent.id] = revised;
+
+        setAgentStatus(agent.id, 'done', 'סיים');
+        removeTypingIndicator(agent.id);
+        addThreadMessage(agent, revised.summary, {
+          revised: true,
+          fullData: {
+            fullAnswer: revised.fullAnswer,
+            actionItems: revised.actionItems,
+            criticQuestion: qEntry.question,
+          }
+        });
+        await sleep(400);
+      }
+
+      hideRoundBanner();
+      await sleep(400);
+      clearSpeechBubbles();
+    }
+
+    // ════════════════════════════════════════════════
+    // סיכום סופי — באמצעות התשובות (המעודכנות) של המומחים
+    // ════════════════════════════════════════════════
+    hideRoundBanner();
+    addRoundHeader('סיכום של כל הצוות', false);
+    els.centralAgent.classList.add('thinking');
+    els.centralStatus.textContent = critic
+      ? 'מאחד את כל נקודות המבט והביקורת...'
+      : 'מאחד את כל נקודות המבט...';
+    els.roomSubtitle.textContent = 'סוכן הסיכום מאחד את התובנות לתשובה אחת...';
+    setThreadMeta('מאחד את התובנות...');
+
+    // מסמן את הסוכן המסכם כפעיל ב־thread עם typing
+    const summarizerAgent = {
+      id: 'summarizer',
+      name: 'סוכן מסכם',
+      icon: 'brain',
+      color: 'central',  // יקבל styling מיוחד
+    };
+    addTypingIndicator(summarizerAgent, 'מנסח את הסיכום הסופי...');
+
+    let final;
+    if (state.provider === 'demo') {
+      await sleep(1200);
+      final = demoFinalAnswer(state.userQuestion, experts);
+    } else {
+      try {
+        const sysSummary =
+`אתה סוכן מסכם בכיר. קיבלת ניתוחים מ־${experts.length} מומחים שונים${critic ? ' שעברו גם סיבוב ביקורת' : ''}.
+תפקידך: לאחד את הזוויות לתשובה אחת מאוחדת, פרקטית, וקלה ליישום.
+
+━━━ הוראות חשובות ━━━
+- ענה בעברית, בעברית בלבד.
+- חובה למלא כל אחד מהשדות הבאים. אסור להחזיר שדה ריק.
+- summary חייב להיות פסקה של 2-3 משפטים.
+- כל מערך (steps, highlights) חייב להכיל לפחות 3 פריטים.
+
+━━━ פורמט תשובה (JSON תקני בלבד, ללא markdown fences) ━━━
+
+{
+  "summary": "פסקת פתיחה של 2-3 משפטים שמסכמת את התשובה כולה",
+  "actionPlan": "פסקה ברורה שמסבירה את תוכנית הפעולה המאוחדת",
+  "steps": ["שלב 1 קונקרטי","שלב 2 קונקרטי","שלב 3 קונקרטי","שלב 4 קונקרטי"],
+  "highlights": ["דגש 1","דגש 2","דגש 3"],
+  "persistenceTip": "טיפ אחד מעשי להתמדה לאורך זמן",
+  "disclaimer": "הסתייגות קצרה במידת הצורך"
+}
+
+החזר רק את ה־JSON. ללא טקסט מקדים או הסבר.`;
+        const agentsBlock = experts.map(a => {
+          let block = `# ${a.name} (${a.expertise})\nסיכום: ${a.summary}\nמלא: ${a.fullAnswer}\nצעדים: ${(a.actionItems||[]).join(' | ')}`;
+          if (critic && a.criticQuestion) {
+            block += `\n[נשאל בסיבוב הביקורת: "${a.criticQuestion}" — והתשובה לעיל היא לאחר חידוד]`;
+          }
+          return block;
+        }).join('\n\n');
+        const userMsg = `שאלת המשתמש: ${state.userQuestion}\n\nניתוחי המומחים (לאחר ${critic ? 'סיבוב ביקורת' : 'סיבוב יחיד'}):\n${agentsBlock}\n\nהחזר JSON בלבד.`;
+        const raw = await callModel(state.provider, state.apiKey, sysSummary, userMsg, { wantJson: true });
+
+        // לוגינג לדיבוג — מאפשר לראות בקונסול מה המודל החזיר בפועל
+        console.log('[Summary] Raw response (first 1000 chars):', String(raw).slice(0, 1000));
+
+        const parsed = extractJson(raw);
+        console.log('[Summary] Parsed JSON:', parsed);
+
+        if (!parsed) {
+          throw new Error('סיכום: לא הצלחתי לפענח JSON. ראה ה־raw response בקונסול.');
+        }
+
+        // נורמליזציה — תומך בשמות שדות חלופיים שמודלים עלולים לבחור
+        const normalized = normalizeFinalSummary(parsed);
+        console.log('[Summary] Normalized:', normalized);
+
+        // וידוא שיש לפחות תוכן מינימלי
+        const hasContent = normalized.summary || normalized.actionPlan ||
+                          (normalized.steps && normalized.steps.length) ||
+                          (normalized.highlights && normalized.highlights.length);
+        if (!hasContent) {
+          throw new Error('סיכום: ה־JSON שהוחזר אינו מכיל אף שדה מוכר. ראה הקונסול.');
+        }
+
+        final = normalized;
+      } catch(e) {
+        console.warn('Summary fallback to demo:', e);
+        showToast('הסיכום הסופי נכשל — מציג סיכום הדמיה במקום', 'info');
+        final = demoFinalAnswer(state.userQuestion, experts);
+      }
+    }
+
+    state.finalAnswer = final;
+    els.centralAgent.classList.remove('thinking');
+    els.centralAgent.classList.add('done');
+    els.centralStatus.textContent = 'הסיכום מוכן';
+
+    // הסר את ה־typing וטוס הודעת סיכום ב־thread
+    removeTypingIndicator('summarizer');
+    addThreadMessage(summarizerAgent, final.summary || 'הסיכום הושלם — ראה את הכרטיס המפורט למטה', { final: true });
+    setThreadMeta(`הסתיים — ${experts.length} מומחים${critic ? ' + ביקורת' : ''}`);
+
+    state.currentStep = 5;
+    renderProgress();
+    renderFinalAnswer(final);
+    els.roomSubtitle.textContent = critic
+      ? 'הצוות סיים — להלן התשובה המאוחדת לאחר סיבוב ביקורת.'
+      : 'הצוות סיים — להלן התשובה המאוחדת.';
+  } catch(err) {
+    console.error(err);
+    showToast('אירעה שגיאה בקבלת תשובה מהמודל', 'error');
+  } finally {
+    setBtnLoading(els.askBtn, false);
+  }
+}
+
+/* ================================================================
+   NORMALIZE FINAL SUMMARY — תומך בשמות שדות חלופיים
+   מודלים עלולים להחזיר שמות שדות שונים מהמבנה שביקשנו.
+   הפונקציה מאחדת את כל המקרים למבנה אחד.
+================================================================ */
+function normalizeFinalSummary(obj) {
+  if (!obj || typeof obj !== 'object') return null;
+
+  // אם המודל החזיר wrapper כמו {response: {...}} או {result: {...}}, נשתמש בתוכן הפנימי
+  const inner = (obj.response && typeof obj.response === 'object') ? obj.response :
+                (obj.result   && typeof obj.result   === 'object') ? obj.result :
+                (obj.data     && typeof obj.data     === 'object') ? obj.data :
+                obj;
+  const src = { ...obj, ...inner };  // ה־inner גובר
+
+  const pickString = (...keys) => {
+    for (const k of keys) {
+      const v = src[k];
+      if (typeof v === 'string' && v.trim()) return v.trim();
+    }
+    return '';
+  };
+  const pickArray = (...keys) => {
+    for (const k of keys) {
+      const v = src[k];
+      if (Array.isArray(v) && v.length > 0) {
+        return v.map(item => typeof item === 'string' ? item.trim() :
+                            (item && typeof item === 'object') ? (item.text || item.title || JSON.stringify(item)) :
+                            String(item)).filter(Boolean);
+      }
+    }
+    return [];
+  };
+
+  return {
+    summary: pickString('summary', 'תקציר', 'overview', 'intro', 'introduction',
+                       'title', 'headline', 'main', 'תיאור', 'mainPoint'),
+    actionPlan: pickString('actionPlan', 'action_plan', 'plan', 'תוכנית_פעולה',
+                          'תוכנית פעולה', 'main_plan', 'strategy', 'approach',
+                          'מסקנה', 'description', 'details'),
+    steps: pickArray('steps', 'שלבים', 'action_items', 'actionItems',
+                    'steps_to_take', 'plan_steps', 'todo', 'tasks', 'phases'),
+    highlights: pickArray('highlights', 'דגשים', 'key_points', 'keyPoints',
+                         'main_points', 'tips', 'insights', 'takeaways',
+                         'important_points', 'הדגשים'),
+    persistenceTip: pickString('persistenceTip', 'persistence_tip', 'tip', 'טיפ',
+                              'motivational_tip', 'persistence', 'encouragement',
+                              'טיפ_התמדה'),
+    disclaimer: pickString('disclaimer', 'הסתייגות', 'note', 'warning',
+                          'caveat', 'הערה'),
+    _raw: src,
+  };
+}
+
+/* ================================================================
+   RENDER FINAL ANSWER — עמיד לפורמטים לא צפויים
+================================================================ */
+function renderFinalAnswer(final) {
+  els.finalAnswerCard.style.display = '';
+  const html = [];
+
+  // הגנה — אם final ריק לחלוטין
+  if (!final || typeof final !== 'object') {
+    html.push(`<p style="color:var(--muted)">לא הצלחתי להציג סיכום. בדוק את ה־console למידע נוסף.</p>`);
+    els.finalAnswerContent.innerHTML = html.join('');
+    setTimeout(() => els.finalAnswerCard.classList.add('visible'), 100);
+    return;
+  }
+
+  if (final.summary) {
+    html.push(`<p>${escapeHtml(final.summary)}</p>`);
+  }
+  if (final.actionPlan) {
+    html.push(`<h4><i data-lucide="target"></i>תוכנית פעולה</h4><p>${escapeHtml(final.actionPlan)}</p>`);
+  }
+  if (Array.isArray(final.steps) && final.steps.length) {
+    html.push(`<h4><i data-lucide="workflow"></i>שלבים</h4><ol>`);
+    final.steps.forEach(s => html.push(`<li>${escapeHtml(s)}</li>`));
+    html.push(`</ol>`);
+  }
+  if (Array.isArray(final.highlights) && final.highlights.length) {
+    html.push(`<h4><i data-lucide="sparkles"></i>דגשים חשובים</h4><ul>`);
+    final.highlights.forEach(s => html.push(`<li>${escapeHtml(s)}</li>`));
+    html.push(`</ul>`);
+  }
+  if (final.persistenceTip) {
+    html.push(`<div class="callout"><strong>טיפ התמדה: </strong>${escapeHtml(final.persistenceTip)}</div>`);
+  }
+  if (final.disclaimer) {
+    html.push(`<p style="font-size:13px;color:var(--muted);margin-top:18px;"><em>${escapeHtml(final.disclaimer)}</em></p>`);
+  }
+
+  // FALLBACK — אם אף שדה מוכר לא היה, ננסה להציג כל מה שיש ב־_raw
+  if (html.length === 0) {
+    const src = final._raw || final;
+    console.warn('[renderFinalAnswer] No recognized fields, falling back to raw display. Source:', src);
+    html.push(`<p style="color:var(--muted);font-size:13px;margin-bottom:18px;"><em>הסיכום הוחזר במבנה לא צפוי — מציג את כל התוכן שנמצא:</em></p>`);
+    Object.entries(src).forEach(([key, value]) => {
+      if (key.startsWith('_')) return;
+      if (typeof value === 'string' && value.trim().length > 5) {
+        html.push(`<h4 style="text-transform:none;letter-spacing:-0.01em;">${escapeHtml(key)}</h4><p>${escapeHtml(value)}</p>`);
+      } else if (Array.isArray(value) && value.length > 0) {
+        html.push(`<h4 style="text-transform:none;letter-spacing:-0.01em;">${escapeHtml(key)}</h4><ul>`);
+        value.forEach(v => html.push(`<li>${escapeHtml(typeof v === 'string' ? v : JSON.stringify(v))}</li>`));
+        html.push(`</ul>`);
+      } else if (value && typeof value === 'object') {
+        html.push(`<h4 style="text-transform:none;letter-spacing:-0.01em;">${escapeHtml(key)}</h4><pre style="background:var(--surface-low);padding:12px;border-radius:12px;font-size:12px;overflow-x:auto;">${escapeHtml(JSON.stringify(value, null, 2))}</pre>`);
+      }
+    });
+  }
+
+  // הגנה אחרונה
+  if (html.length === 0) {
+    html.push(`<p style="color:var(--muted)">תקלה בהצגת הסיכום. נסה לשאול את הצוות מחדש.</p>`);
+  }
+
+  els.finalAnswerContent.innerHTML = html.join('');
+
+  // אפקט הופעה
+  setTimeout(() => {
+    els.finalAnswerCard.classList.add('visible');
+    els.finalAnswerCard.scrollIntoView({ behavior:'smooth', block:'center' });
+  }, 200);
+
+  refreshIcons();
+}
+
+/* ================================================================
+   DEMO RESPONSES
+================================================================ */
+function demoAgentResponse(agent, question) {
+  // תבניות קצרות בעברית — תופרות סביב התחום
+  const tpl = {
+    'תכנון אימונים': {
+      summary: 'תוכנית שבועית מאוזנת עם דגש על שריפת שומן ושמירה על מפרקים.',
+      fullAnswer: 'מומלץ לבנות שלושה אימונים בני 35–45 דקות, המשלבים אינטרוולים HIIT קצרים עם תרגילי משקל גוף לגוף עליון ותחתון. כך מקבלים גירוי מטבולי גבוה בלי ציוד, ושומרים על מנוחה של 48 שעות בין אימוני הגוף המלא.',
+      actionItems: ['אימון A: כל הגוף — בורפי, סקוואט, שכיבות, פלאנק.','אימון B: HIIT 20 דק׳ — 30 שנ׳ עבודה / 30 שנ׳ מנוחה.','אימון C: רגליים + ליבה — לאנג׳ים, גשרי ירכיים, גלגול בטן.']
+    },
+    'תזונה': {
+      summary: 'גירעון קלורי מתון של 300–500 קק"ל ביום, עם חלבון מוגבר.',
+      fullAnswer: 'יש למקד את התזונה בחלבון איכותי בכל ארוחה (1.6–2.0 גרם/ק"ג), להעדיף פחמימות מורכבות סביב האימון, ולשמור על שומנים בריאים. שתייה של 2.5–3 ליטר מים ביום מסייעת לתחושת שובע ולמטבוליזם.',
+      actionItems: ['בקר חלבון בכל ארוחה (ביצים, יוגורט, עוף, קטניות).','החלף משקאות ממותקים במים/קפה שחור/תה.','הכן מראש 2 ארוחות לפחות לשבוע כדי להימנע מנפילות.']
+    },
+    'פסיכולוגיה ספורטיבית': {
+      summary: 'מוטיבציה דועכת — לכן בונים מערכת, לא הסתמכות על "רצון".',
+      fullAnswer: 'בני אדם לא מצליחים להישאר מוטיבציה לאורך זמן. במקום זאת, בונים סביבה שמייצרת בחירה אוטומטית: זמן אימון קבוע ביומן, בגדים מוכנים מהערב, מדידה שבועית קצרה (לא יומית), והגדרת "מינימום קטן" שאפשר לבצע גם ביום קשה.',
+      actionItems: ['קבע אימון ביומן כפגישה לא־ניתנת לדחייה.','הגדר "אימון מינימום" של 10 דק׳ ליום חלש.','עקוב פעם בשבוע — לא בכל יום.']
+    },
+    'בניית הרגלים': {
+      summary: 'מקבעים את האימון לעוגן קיים ביום (קפה בבוקר/חזרה מהעבודה).',
+      fullAnswer: 'הרגלים מתקבעים כשמחברים אותם לרצף קיים. אחרי שטיפת השיניים בבוקר → 5 דק׳ מתיחות. בחזרה מהעבודה → להחליף בגדים מיד. עיקרון Habit Stacking יוצר אוטומציה בלי הסתמכות על כוח רצון.',
+      actionItems: ['חבר את האימון לעוגן קיים (אחרי X תמיד Y).','שים את ציוד האימון בקדמת הארון.','מעקב ויזואלי — סמן V ביומן בכל אימון.']
+    },
+    'מניעת פציעות': {
+      summary: 'חימום קצר אך אמיתי, וטכניקה לפני כמות.',
+      fullAnswer: 'הפציעות הנפוצות בהתחלה: כאבי ברכיים, כתפיים וגב תחתון. חימום של 5–7 דק׳ עם תנועה אקטיבית (לא מתיחות סטטיות), הקפדה על טכניקה (סקוואט עד גובה הברכיים, גב ישר בפלאנק), ועלייה הדרגתית בעומס — ימנעו את רובן.',
+      actionItems: ['חימום אקטיבי 5–7 דק׳ בתחילת כל אימון.','צלם את עצמך פעם בשבוע ובדוק טכניקה.','עלה במשקל/עצימות בלא יותר מ־10% לשבוע.']
+    },
+    // שיווק
+    'אסטרטגיית מותג': {
+      summary: 'הגדרת מהות מותג חדה — מה אנחנו ומה אנחנו לא.',
+      fullAnswer: 'מותג חזק נשען על הבחנה ברורה: מי הקהל המדויק, איזו אמירה אנחנו לוקחים, ומה אנחנו במכוון לא עושים. בלי החדות הזו, כל קמפיין יישמע כללי.',
+      actionItems: ['נסח משפט מותג אחד — "אנחנו ה X ל־Y".','הגדר 3 ערכי ליבה שיופיעו בכל תקשורת.','בנה רשימת "מה לא נעשה" — חשובה לא פחות.']
+    },
+    'כתיבה שיווקית': {
+      summary: 'כותרת = הבטחה, גוף = הוכחה, סיום = פעולה.',
+      fullAnswer: 'כל פיסת קופי טובה עונה ל־3 שאלות: למה לקרוא, למה להאמין, מה לעשות עכשיו. כתבו קצר, כתבו ברור, השתמשו בשפת הלקוח — לא בז׳רגון פנימי.',
+      actionItems: ['הקריבו 50% מהמילים בטיוטה הראשונה.','החליפו תארים בעובדות מספריות.','סיימו תמיד ב־CTA יחיד וברור.']
+    },
+    'אנליטיקה': {
+      summary: 'פרסונה ממוקדת אחת מנצחת חמש פרסונות מטושטשות.',
+      fullAnswer: 'במקום לפזר משאבים על "כל מי שיכול להתעניין", זהו פרסונה אחת מדויקת: גיל, מקצוע, כאב מרכזי, ערוץ בו היא נוכחת. כל הקופי, הגרפיקה והמיקוד יבנו סביבה.',
+      actionItems: ['ראיין 5 לקוחות קיימים שיחה של 20 דק׳.','כתוב פרסונה אחת בעמוד אחד.','בדוק כל מסר שיווקי מול הפרסונה.']
+    },
+    'Social Media': {
+      summary: 'תדירות + עקביות > הפקה ראוותנית.',
+      fullAnswer: 'אלגוריתמי הרשתות מתגמלים נוכחות עקבית. עדיף 4 פוסטים בינוניים בשבוע מאשר אחד מושלם בחודש. בנו מסגרת תוכן (Pillars) קבועה: חינוך, השראה, הוכחה חברתית, מאחורי הקלעים.',
+      actionItems: ['בנה לוח תוכן שבועי קבוע (4 פוסטים).','הקדש שעה אחת בשבוע לתכנון קדימה.','בדוק שאתה עונה לכל תגובה ב־24 שעות.']
+    },
+    'CRO': {
+      summary: 'דף נחיתה אחד ממוקד עדיף על אתר רחב.',
+      fullAnswer: 'המרה גבוהה מתחילה מהפחתת הסחות דעת: כותרת אחת ברורה, הצעה אחת ממוקדת, CTA אחד חוזר 3 פעמים בדף, ועדויות אמיתיות. הסירו את הכל ולא שייך.',
+      actionItems: ['צמצם את דף הנחיתה לכותרת + הצעה + CTA.','הוסף 3 עדויות עם שם ותמונה.','בדוק את הדף בנייד — שם 80% מהתנועה.']
+    },
+    // לימודים
+    'הוראה ולמידה': {
+      summary: 'למידה אפקטיבית = הסבר → תרגול → היזכרות → יישום.',
+      fullAnswer: 'מחזור של 4 שלבים מבטיח הטמעה: קודם הבנת המושג, אחר כך תרגול מודרך, היזכרות פעילה (Active Recall) של מה שלמדנו, ולבסוף יישום בהקשר חדש.',
+      actionItems: ['הסבר נושא אחד בכל ישיבה — לא יותר.','סיים כל יחידה בשאלה פתוחה.','חזור ב־24 שעות, 7 ימים, 30 יום.']
+    },
+    'Curriculum Design': {
+      summary: 'מפרקים נושא גדול ל־5–7 יחידות עם תוצר ברור לכל אחת.',
+      fullAnswer: 'תוכנית למידה טובה היא רצף הגיוני: כל יחידה בונה על הקודמת ומסתיימת בתוצר נראה (תרגיל, פרויקט, סיכום). זה מייצר תחושת התקדמות.',
+      actionItems: ['פרק את הנושא ל־5–7 שיעורים.','הגדר תוצר מוחשי לכל שיעור.','קבע יום סיכום שבועי.']
+    },
+    'מוטיבציה ללמידה': {
+      summary: 'התקדמות נראית > יעדים גדולים.',
+      fullAnswer: 'התלמיד מתמיד כשהוא רואה התקדמות. במקום "ללמוד את כל הנושא", הציבו אבני דרך קטנות וסמנו אותן. הצלחה קטנה ביום מולידה הצלחה גדולה בחודש.',
+      actionItems: ['בנה לוח התקדמות ויזואלי.','חגוג סיום של כל יחידה.','סקור פעם בשבוע מה למדת.']
+    },
+    'תקשורת חינוכית': {
+      summary: 'מסבירים עם דוגמה לפני שמסבירים עם הגדרה.',
+      fullAnswer: 'מוח אנושי קולט מושג חדש דרך דוגמה קונקרטית. תמיד פתחו בסיפור, אנלוגיה או דוגמה — ורק אחר כך תנו את ההגדרה הפורמלית.',
+      actionItems: ['פתח כל הסבר בדוגמה.','בקש מהתלמיד לתת דוגמה משלו.','הימנע ממונחים טכניים בהסבר ראשון.']
+    },
+    'תרגול והערכה': {
+      summary: 'תרגול קצר ויומי מנצח מבחן ארוך חודשי.',
+      fullAnswer: 'הטמעה אמיתית באה מתרגול מפוזר על פני זמן (Spaced Practice), לא מצפיפות בלילה לפני המבחן. 15 דק׳ ביום עדיפות על 3 שעות בשבת.',
+      actionItems: ['קבע 15 דק׳ תרגול יומי קבוע.','שלב שאלות מסוגים שונים בכל תרגול.','בדוק שוב טעויות — שם הלמידה האמיתית.']
+    },
+    // כללי
+    'מחקר ומידע': {
+      summary: 'איסוף מהיר של 3 זוויות + נקודות אי־ודאות.',
+      fullAnswer: 'במחקר התחלתי כדאי לאסוף 3 פרספקטיבות שונות (מומחה, מתרגל, מתנגד), ולסמן בבירור מה לא ידוע. זה מונע ביטחון מזויף בהמשך התהליך.',
+      actionItems: ['אסוף 3 מקורות שונים.','כתוב במפורש מה לא ברור.','חפש שני דעות מנוגדות לפחות.']
+    },
+    'תכנון אסטרטגי': {
+      summary: 'מתחילים מהיעד, נעים אחורה — לא מהפעולה הראשונה.',
+      fullAnswer: 'תכנון טוב מתחיל מהגדרת מצב הסיום הרצוי, ואז עובד אחורה לזיהוי האבן דרך הקודמת לכל אבן דרך. כך מוודאים שכל פעולה משרתת את היעד.',
+      actionItems: ['הגדר את היעד במשפט אחד.','מנה 3 אבני דרך בלבד.','קבע תאריך יעד מציאותי לכל אבן.']
+    },
+    'ביקורת ושיפור': {
+      summary: 'אתגר את ההנחה החזקה ביותר — לא את החלשה.',
+      fullAnswer: 'התוכנית רק חזקה כמו ההנחה החלשה שבה. במקום לחפש איפה היא הכי טובה, חפשו איפה היא הכי שברירית — ושם השקיעו את שיפור.',
+      actionItems: ['רשום את 3 ההנחות החזקות בתוכנית.','עבור על כל אחת ושאל: "מה אם זה לא נכון?"','החלף הנחה אחת בעובדה מוכחת.']
+    },
+    'הוצאה לפועל': {
+      summary: 'הצעד הראשון חייב להיות מספיק קטן כדי שלא יידחה.',
+      fullAnswer: 'רוב התוכניות נכשלות בשבוע הראשון. המפתח: להפוך את הצעד הראשון לכל כך פשוט, שלא יהיה תירוץ. אחרי שיש תנופה, הצעדים הגדולים בוא יבואו.',
+      actionItems: ['בחר צעד אחד שאפשר לבצע ב־30 דק׳.','בצע אותו תוך 24 שעות.','קבע מועד קבוע שבועי לבדיקה.']
+    },
+    'סינתזה': {
+      summary: 'מאחד את כל הזוויות לתמונה אחת ברורה לפעולה.',
+      fullAnswer: 'תפקידי הוא לא להוסיף מידע חדש, אלא לחבר את מה שיש לכלל עוצמתי אחד: מה הסכמה, מה המתח, ומה הצעד הברור שעולה מכולם יחד.',
+      actionItems: ['סמן 3 נקודות סכמה בין המומחים.','סמן נקודת מתח אחת — והכרע בה.','נסח צעד אחד שכולם מסכימים עליו.']
+    },
+  };
+
+  const fallback = {
+    summary: `${agent.name} מציע גישה ממוקדת.`,
+    fullAnswer: `מנקודת המבט של ${agent.expertise}, המפתח הוא ${agent.shortRole}. כדאי לזכור שזו רק זווית אחת — ויש להצליב עם המומחים האחרים בצוות.`,
+    actionItems: ['התחל בצעד קטן מדיד.', 'עקוב אחר התקדמות שבועית.', 'התאם את התוכנית לפי תוצאות.']
+  };
+
+  return tpl[agent.expertise] || fallback;
+}
+
+function demoFinalAnswer(question, agents) {
+  // נסה לזהות נושא לפי השאלה כדי לתת תשובה רלוונטית יותר
+  const t = (question || '').toLowerCase();
+  const isFitness = ['אימון','כושר','משקל','שריפת','שריר','בית','ציוד','דיאטה','תזונ'].some(w => t.includes(w));
+  const isMarketing = ['שיווק','קמפיין','מותג','מכירות','המרות','לקוחות','קהל'].some(w => t.includes(w));
+  const isEdu = ['ללמוד','לימוד','קורס','שיעור','חומר','מבחן'].some(w => t.includes(w));
+
+  if (isFitness) {
+    return {
+      summary: 'הצוות מאחד שלוש זוויות מרכזיות: תוכנית אימון מאוזנת, תזונה בגירעון מתון, ומערכת התמדה שלא תלויה במוטיבציה רגעית.',
+      actionPlan: 'בנו שבוע אימונים של 3 מפגשים בני 35–45 דקות בבית ללא ציוד, שלבו אינטרוולים HIIT עם תרגילי משקל גוף, וצרפו תפריט פשוט עם חלבון בכל ארוחה וגירעון של 300–500 קק"ל ביום. עוגן את האימון לפעולה קיימת ביום, וצמצמו את ההסתמכות על "רצון".',
+      steps: [
+        'הגדר אימון בלוח השנה כפגישה לא־ניתנת לדחייה (3 פעמים בשבוע).',
+        'תכנן ביום ראשון את 5 ארוחות עיקריות של השבוע מראש.',
+        'אימון A — כל הגוף; אימון B — HIIT 20 דק׳; אימון C — רגליים וליבה.',
+        'מדידה שבועית בלבד (לא יומית), עם תמונה מהצד.'
+      ],
+      highlights: [
+        'התמדה > עצימות — עדיף 70% מהזמן מאשר 110% פעם בשבוע.',
+        'חלבון בכל ארוחה — המפתח לשמירה על שריר תוך ירידה במשקל.',
+        'מינימום אימון של 10 דק׳ ביום קשה — שמור על הרצף.'
+      ],
+      persistenceTip: 'הגדר "אימון מינימום" של 10 דק׳ ליום שאתה לא יכול — זה מה ששומר על הרצף ועל הזהות של "מי שמתאמן".',
+      disclaimer: 'התוכנית הזו היא תוכנית כללית. במקרה של בעיות בריאות, פציעות קודמות או הריון — חשוב להתייעץ עם רופא או מאמן מוסמך בשטח.'
+    };
+  }
+
+  if (isMarketing) {
+    return {
+      summary: 'הצוות מתכנס לעיקרון אחד: ממוקד מנצח רחב. פרסונה אחת, הצעה אחת, ערוץ אחד — מבצעים אותם היטב לפני שמתפרסים.',
+      actionPlan: 'בחרו פרסונה אחת ספציפית, נסחו לה הצעה אחת חדה, ובנו דף נחיתה אחד שמתמקד רק בה. השקיעו בעקביות תוכן בערוץ אחד מרכזי, ועקבו אחרי מדד אחד בלבד בשבועות הראשונים.',
+      steps: [
+        'ראיין 5 לקוחות קיימים והגדר פרסונה אחת בעמוד אחד.',
+        'נסח משפט מותג: "אנחנו ה X ל־Y שעוזרים להם Z".',
+        'בנה דף נחיתה אחד עם CTA יחיד שחוזר 3 פעמים.',
+        'פרסם 4 פוסטים בשבוע בערוץ אחד מרכזי במשך 60 יום.'
+      ],
+      highlights: [
+        'פוקוס מנצח — בחרו פרסונה אחת ולא חמש.',
+        'עקביות > הפקה — 4 פוסטים בינוניים בשבוע > 1 מושלם בחודש.',
+        'מדד יחיד — מספר הלידים האיכותיים בשבוע. כל השאר משני.'
+      ],
+      persistenceTip: 'הגדר שעה קבועה בשבוע ל"שעת שיווק" — תכנון תוכן, מענה לתגובות, מדידה. בלי זה הכל נופל בשבוע השני.',
+      disclaimer: 'הצעות כלליות. תוצאות בפועל תלויות במוצר, בתמחור ובתחרות בשוק שלכם.'
+    };
+  }
+
+  if (isEdu) {
+    return {
+      summary: 'הצוות ממליץ על מבנה למידה אפקטיבי: יחידות קצרות עם תוצר, תרגול יומי קצר, וסקירות מרווחות בזמן.',
+      actionPlan: 'פרקו את הנושא ל־5–7 יחידות, סיימו כל יחידה בתוצר מוחשי, ושמרו על תרגול יומי של 15 דק׳ בלבד. השתמשו ב־Active Recall ובחזרות מרווחות כדי להעביר מידע לזיכרון לטווח ארוך.',
+      steps: [
+        'מיין את החומר ל־5–7 יחידות ברורות.',
+        'תכנן תוצר מוחשי (תרגיל / פרויקט / סיכום) לכל יחידה.',
+        'תרגול יומי קבוע של 15 דק׳ בלבד.',
+        'סקירה: 24 שעות, 7 ימים, 30 יום מהלמידה.'
+      ],
+      highlights: [
+        'דוגמה לפני הגדרה — תמיד.',
+        'תרגול מפוזר בזמן עדיף על דחיסה לפני מבחן.',
+        'התקדמות נראית לעין מזינה את המוטיבציה.'
+      ],
+      persistenceTip: 'סמן V ביומן בכל יום שעמדת ב־15 דק׳ התרגול. הרצף עצמו הופך למניע — לא הציון הסופי.',
+      disclaimer: 'ההמלצות כלליות. סגנון למידה אישי משתנה — נסה והתאם.'
+    };
+  }
+
+  // כללי
+  return {
+    summary: 'הצוות ממקד את התשובה בעיקרון אחד: לבחור צעד ראשון קטן, מדיד וברור — ולבצע אותו תוך 24 שעות.',
+    actionPlan: 'הגדירו את היעד במשפט אחד, מנו 3 אבני דרך בלבד, ובחרו פעולה ראשונה שאורכה לא יותר מ־30 דקות. בנו מערכת מעקב שבועית קצרה (לא יומית) ושמרו על גמישות בתוכנית — היא תשתנה תוך כדי תנועה.',
+    steps: [
+      'נסח את היעד הסופי במשפט אחד ברור.',
+      'בחר 3 אבני דרך עיקריות עם תאריכים.',
+      'בצע פעולה ראשונה של 30 דק׳ תוך 24 שעות.',
+      'קבע פגישת סקירה שבועית קצרה עם עצמך (15 דק׳).'
+    ],
+    highlights: [
+      'הצעד הראשון חייב להיות קטן מדי כדי להידחות.',
+      'תכנן אחורה מהיעד, לא קדימה מהמצב הנוכחי.',
+      'אתגר את ההנחה החזקה — לא את החלשה.'
+    ],
+    persistenceTip: 'הגדר "מינימום ביצוע" של 10 דק׳ ביום קשה — זה מה ששומר על הרצף ועל הזהות.',
+    disclaimer: 'זו עצה כללית מבוססת על נקודת מבט של 5 מומחים. הקשר אישי שלך עשוי לדרוש התאמות.'
+  };
+}
+
+/* ================================================================
+   UTILS
+================================================================ */
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function setBtnLoading(btn, isLoading) {
+  if (!btn) return;
+  btn.classList.toggle('loading', isLoading);
+  btn.disabled = isLoading;
+}
+
+/* ================================================================
+   RESET — נקה הכל
+================================================================ */
+function handleReset() {
+  // נשמור provider/apiKey כדי לא להכריח את המשתמש לקבוע מחדש
+  state.initialTask = '';
+  state.suggestedAgents = [];
+  state.confirmedAgents = [];
+  state.userQuestion = '';
+  state.agentResponses = {};
+  state.finalAnswer = null;
+  state.currentStep = 1;
+
+  els.taskInput.value = '';
+  els.questionInput.value = '';
+  els.finalAnswerCard.style.display = 'none';
+  els.finalAnswerCard.classList.remove('visible');
+  resetThread();
+
+  renderProgress();
+  showSection('task');
+  showToast('המסך נוקה — אפשר להתחיל מחדש', 'info');
+}
+
+/* ================================================================
+   EVENT BINDINGS
+================================================================ */
+document.addEventListener('click', (e) => {
+  // close modal on overlay
+  if (e.target.classList && e.target.classList.contains('modal-overlay')) {
+    closeAllModals();
+    return;
+  }
+  // close buttons
+  if (e.target.closest('[data-close-modal]')) {
+    closeAllModals();
+    return;
+  }
+  // copy
+  const copyBtn = e.target.closest('.copy-btn');
+  if (copyBtn) {
+    const text = els.modalSystemPromptText.textContent || '';
+    copyText(text);
+    return;
+  }
+  // edit agent
+  const editBtn = e.target.closest('[data-edit-id]');
+  if (editBtn) {
+    startEditAgent(editBtn.dataset.editId);
+    return;
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeAllModals();
+});
+
+els.submitTaskBtn.addEventListener('click', handleSubmitTask);
+els.taskInput.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') handleSubmitTask();
+});
+els.backToTaskBtn.addEventListener('click', () => {
+  state.currentStep = 1;
+  renderProgress();
+  showSection('task');
+});
+els.confirmTeamBtn.addEventListener('click', handleConfirmTeam);
+els.addCriticBtn.addEventListener('click', addCritic);
+els.askBtn.addEventListener('click', handleAskTeam);
+els.questionInput.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') handleAskTeam();
+});
+els.newQuestionBtn.addEventListener('click', () => {
+  els.finalAnswerCard.style.display = 'none';
+  els.finalAnswerCard.classList.remove('visible');
+  els.questionInput.focus();
+  els.questionInput.scrollIntoView({ behavior:'smooth', block:'center' });
+});
+els.restartBtn.addEventListener('click', handleReset);
+els.resetBtn.addEventListener('click', handleReset);
+
+// settings
+els.settingsBtn.addEventListener('click', openSettings);
+els.providerSelect.addEventListener('change', () => {
+  toggleFieldsByProvider();
+  renderModelDropdown(els.providerSelect.value);
+});
+els.modelSelect.addEventListener('change', updateModelHint);
+els.saveSettingsBtn.addEventListener('click', saveSettings);
+
+// קליק על סוכן בכרטיס (לא על כפתור עריכה) → פותח Modal
+els.agentsGrid.addEventListener('click', (e) => {
+  if (e.target.closest('[data-edit-id]')) return; // עריכה תטופל בנפרד
+  const card = e.target.closest('.agent-card');
+  if (!card) return;
+  openAgentModal(card.dataset.agentId);
+});
+
+// answer modal — סגירה ב־X, click outside, ESC
+els.answerModalClose.addEventListener('click', closeAnswerModal);
+els.answerModalOverlay.addEventListener('click', (e) => {
+  // קליק מחוץ למודל (על ה־overlay עצמו) → סגור
+  if (e.target === els.answerModalOverlay) {
+    closeAnswerModal();
+  }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && els.answerModalOverlay.classList.contains('open')) {
+    closeAnswerModal();
+  }
+});
+
+/* ================================================================
+   INIT
+================================================================ */
+function init() {
+  // ברירת מחדל למודל כשעוברים לספק אמיתי
+  state.model = defaultModelFor(state.provider);
+  renderProgress();
+  updateStatusBadge();
+  ensureIconsLoaded();
+}
+init();
+</script>
+</body>
+</html>
