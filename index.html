@@ -2087,6 +2087,31 @@ button {
 
 .modal-body { padding: 28px 32px 32px; }
 
+/* קישור חם לקבלת מפתח Gemini */
+.api-key-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 12px;
+  padding: 8px 14px;
+  background: var(--grad-ai-soft);
+  border: 1px solid rgba(34, 211, 238, 0.25);
+  border-radius: var(--r-pill);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--primary);
+  text-decoration: none;
+  transition: all 0.3s var(--ease-soft);
+  width: fit-content;
+}
+.api-key-link svg { width: 14px; height: 14px; }
+.api-key-link:hover {
+  transform: translateY(-1px);
+  border-color: rgba(34, 211, 238, 0.5);
+  box-shadow: 0 6px 16px rgba(34, 211, 238, 0.15);
+  color: var(--primary-hover);
+}
+
 .modal-section {
   margin-bottom: 24px;
 }
@@ -3266,6 +3291,10 @@ button {
 
       <div class="modal-section" id="apiKeyField">
         <label>API Key</label>
+        <a id="geminiKeyLink" class="api-key-link" href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener noreferrer" style="display:none;">
+          <i data-lucide="external-link"></i>
+          <span>קבל מפתח API חינמי מ־Google AI Studio</span>
+        </a>
         <input id="apiKeyInput" type="password" placeholder="sk-... או AIza..." autocomplete="off" />
         <div class="note">
           <i data-lucide="shield-check"></i>
@@ -4556,9 +4585,12 @@ function openSettings() {
 
 /* מציג/מסתיר את שדות המודל וה־API Key לפי הספק */
 function toggleFieldsByProvider() {
-  const isDemo = els.providerSelect.value === 'demo';
+  const provider = els.providerSelect.value;
+  const isDemo = provider === 'demo';
   els.modelField.style.display = isDemo ? 'none' : '';
   els.apiKeyField.style.display = isDemo ? 'none' : '';
+  const geminiLink = $('geminiKeyLink');
+  if (geminiLink) geminiLink.style.display = provider === 'gemini' ? 'inline-flex' : 'none';
 }
 
 function saveSettings() {
